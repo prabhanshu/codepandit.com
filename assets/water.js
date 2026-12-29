@@ -53,5 +53,19 @@ const Fluid = (() => {
       g.lineTo(w, Y(this.n - 1)); g.lineTo(w, h); g.closePath(); g.fillStyle = paint; g.fill();
     }
   }
-  return { still, TAU, clamp, mix, smooth, blend, rgb, INK, BLUE, CORAL, CALM, FONT, circle, animate, Water };
+  // A tank filled to s.to (0 to 1). Under 1% it holds a few drops, because a level that thin can't be seen.
+  function tank(g, x, y, w, h, s, dt, t, back) {
+    s.level = still.matches ? s.to : s.level + (s.to - s.level) * (1 - Math.exp(-dt * 3.5));
+    g.save(); g.beginPath(); g.roundRect(x, y, w, h, Math.min(22, h / 3)); g.fillStyle = back; g.fill(); g.clip();
+    g.fillStyle = rgb(blend(BLUE, CORAL, smooth(.05, .5, s.level)));
+    if (s.to < .01) {
+      const r = Math.min(9, h / 9), show = still.matches ? 1 : clamp(1 - Math.abs(s.level - s.to) * 40, 0, 1);
+      for (let i = 0; i < 4; i++) { const q = r * [1, .7, .85, .55][i] * show; circle(g, x + w / 2 + [-2.6, -.4, 1.7, 3.6][i] * r, y + h - q - 5, q); g.fill(); }
+    } else {
+      const top = y + h - s.level * h * .92, k = Math.min(3.5, s.level * h * .3);
+      g.beginPath(); g.moveTo(x, y + h); for (let i = 0; i <= 48; i++) g.lineTo(x + i / 48 * w, top + (still.matches ? 0 : Math.sin(i * .3 + t * 1.9) * k)); g.lineTo(x + w, y + h); g.closePath(); g.fill();
+    }
+    g.restore();
+  }
+  return { still, TAU, clamp, mix, smooth, blend, rgb, INK, BLUE, CORAL, CALM, FONT, circle, animate, Water, tank };
 })();

@@ -66,6 +66,30 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.on{background:var(--ink);color:#fff}
 .btn.on:hover{background:var(--line)}
 
+/* Which Index? */
+.wi-query{background:var(--paper-2);border-radius:16px;padding:clamp(18px,2.6vw,28px)}
+.wi-sql{margin:14px 0;font:500 clamp(20px,2.3vw,26px)/1.4 var(--f-body);letter-spacing:-.01em;white-space:pre-wrap;overflow-wrap:anywhere}
+.wi-table{font-size:16px;color:var(--ink-2)}
+.wi-about:focus,.wi-score:focus{outline:none}
+.wi-ask{margin:24px 0 12px;font-weight:600}
+.wi-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wi-pick{justify-content:flex-start;text-align:left;border-radius:26px}
+.wi-name{overflow-wrap:anywhere}
+.wi-mark{margin-left:auto;font-weight:400;font-size:15px;text-align:right}
+.wi-pick[aria-disabled]{cursor:default}
+.wi-pick[aria-disabled]:hover{background:var(--paper-2)}
+.wi-pick.on[aria-disabled]:hover{background:var(--ink)}
+.wi-result{margin-top:24px;scroll-margin:20px}
+.wi-result>p{max-width:70ch}
+.wi-reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,28px);margin:22px 0}
+.wi-reads>div{display:flex;flex-direction:column;overflow-wrap:anywhere}
+.wi-side{font-weight:600}
+.wi-tank{position:relative;height:150px;margin:auto 0 10px}
+.wi-reads p:nth-child(2){margin-bottom:10px}
+.wi-score{font-size:clamp(32px,4vw,48px);font-weight:500;line-height:1.1;letter-spacing:-.03em;margin-bottom:12px}
+.wi-end ul{margin:8px 0 0;padding-left:22px}
+@media (max-width:640px){.wi-picks{grid-template-columns:minmax(0,1fr)}.wi-tank{height:120px}}
+
 /* Squash Prod Bugs */
 .bugs-pool{position:relative;margin:0 -12px;padding:16px 12px 14px} /* room for drops to wobble past the grid */
 .bugs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 18px}

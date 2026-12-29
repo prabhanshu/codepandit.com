@@ -49,11 +49,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bugs a{pointer-events:auto}
 .bugs .tally{font-weight:600}
 
-.queue{grid-column:1/-1;background:var(--coral-soft);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:20px clamp(20px,3vw,48px);align-items:center}
+.queue{grid-column:1;background:var(--coral-soft);gap:20px;justify-content:space-between}
 .queue .moves .pill{background:var(--paper)}
 .queue .moves .pill[aria-pressed="true"]{background:var(--ink)}
 .queue .why{margin-top:14px;font-weight:600;min-height:2.9em}
-.lanes{height:220px}
+.lanes{position:relative;height:180px}
+
+.index{background:var(--line-soft)}
+.index .moves .pill{background:var(--paper)}
+.index .moves .pill[aria-pressed="true"]{background:var(--ink)}
+.index .read{margin-top:12px;font-weight:600}
+.table{position:relative;flex:1 0 130px;margin-top:16px}
 
 .next{background:var(--paper-2);padding:clamp(72px,9vw,130px) var(--gutter)}
 .next p{margin-top:28px;font-size:clamp(22px,2.7vw,38px);line-height:1.38;letter-spacing:-.018em;max-width:30em}
@@ -63,8 +69,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @media (max-width:960px){
   .games{grid-template-columns:minmax(0,1fr)}
   .bugs{grid-area:auto;min-height:540px}
-  .queue{grid-template-columns:minmax(0,1fr)}
-  .lanes{height:180px}
   .vessel h2{font-size:34px}
 }
 @media (max-width:560px){

@@ -1,8 +1,8 @@
 "use strict";
-/* Home page: the 2:14 puzzle, the Incident Terminal sea, the Traffic Router tanks, the bug drops and the job queue, all on canvas. */
+/* Home page: the 2:14 puzzle, the Incident Terminal sea, the Traffic Router tanks, the bug drops, the job queue and the table being read, all on canvas. */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const { still, TAU, clamp, mix, smooth, blend, rgb, INK, BLUE, CORAL, CALM, FONT, circle, animate, Water } = Fluid; // water.js
+  const { still, TAU, clamp, mix, smooth, blend, rgb, INK, BLUE, CORAL, CALM, FONT, circle, animate, Water, tank } = Fluid; // water.js
 
   // Moving the pointer near the surface makes ripples.
   function stir(host, water) {
@@ -187,5 +187,13 @@
     });
     const buttons = $$("[data-queue]");
     buttons.forEach(b => b.addEventListener("click", () => { split = b.dataset.queue === "split"; buttons.forEach(x => x.setAttribute("aria-pressed", x === b)); $("#why").textContent = WHY[b.dataset.queue]; refresh(); }));
+  }
+
+  /* 6. Which Index?: how much of the table gets read. Same measured page counts as the first question in the quiz. */
+  {
+    const s = { level: 1, to: 1 }, refresh = animate($("#table").firstElementChild, (g, w, h, dt, t) => tank(g, 0, 0, w, h, s, dt, t, "#F6F9FA"));
+    const READ = { none: [12628, "Reads all 12,628 pages of the table."], created: [12628, "Still all 12,628 pages. That’s the wrong column."], customer: [27, "Reads 27 pages instead of 12,628."] };
+    const buttons = $$("[data-index]");
+    buttons.forEach(b => b.addEventListener("click", () => { const [n, text] = READ[b.dataset.index]; s.to = n / 12628; $("#read").textContent = text; buttons.forEach(x => x.setAttribute("aria-pressed", x === b)); refresh(); }));
   }
 })();

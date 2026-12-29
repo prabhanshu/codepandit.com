@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=6">
-<link rel="stylesheet" href="/assets/home.css?v=6">
+<link rel="stylesheet" href="/assets/site.css?v=7">
+<link rel="stylesheet" href="/assets/home.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -90,17 +90,29 @@
     </div>
     <div class="lanes" id="lanes"><canvas role="img" aria-label="Jobs moving along a queue towards a worker. Most of them belong to Giant."></canvas></div>
   </article>
+
+  <article class="vessel index" aria-labelledby="wi">
+    <div class="head"><h2 id="wi">Which Index?</h2><a class="pill play" href="/games/which-index/" aria-label="Play Which Index?">Play</a></div>
+    <p>Eight slow queries. Pick the index that reads the least. To find one customer’s orders, which would you add?</p>
+    <div class="table" id="table"><canvas role="img" aria-label="A tank showing how much of the orders table is read"></canvas></div>
+    <p class="read" id="read" aria-live="polite">Reads all 12,628 pages of the table.</p>
+    <div class="moves" role="group" aria-label="Pick an index">
+      <button class="pill" type="button" data-index="none" aria-pressed="true">No index</button>
+      <button class="pill" type="button" data-index="created" aria-pressed="false">(created_at)</button>
+      <button class="pill" type="button" data-index="customer" aria-pressed="false">(customer_id)</button>
+    </div>
+  </article>
 </section>
 
 <section class="next">
   <h2>Coming next</h2>
-  <p><strong>Migration Night</strong>, where the move to a new schema crashes halfway. And <strong>Which Index?</strong>, a quiz with one slow query and four indexes.</p>
+  <p><strong>Migration Night</strong>, where the move to a new schema crashes halfway.</p>
 </section>
 </main>
 <footer class="foot"><span>codepandit.com</span><a href="https://prabhanshu.me">Prabhanshu Pandit</a></footer>
 
-<script src="/assets/water.js?v=6"></script>
-<script src="/assets/home.js?v=6"></script>
+<script src="/assets/water.js?v=7"></script>
+<script src="/assets/home.js?v=7"></script>
 <script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

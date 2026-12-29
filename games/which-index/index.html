@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Index? · codepandit</title>
+<meta name="description" content="A slow query, a table and a few possible indexes. Pick the one that lets PostgreSQL read the least, then see how much each choice really read.">
+<link rel="canonical" href="https://codepandit.com/games/which-index/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="codepandit">
+<meta property="og:title" content="Which Index? · codepandit">
+<meta property="og:description" content="A slow query, a table and a few possible indexes. Pick the one that lets PostgreSQL read the least, then see how much each choice really read.">
+<meta property="og:url" content="https://codepandit.com/games/which-index/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1' y='1' width='20' height='20' fill='%23F2F6FA' stroke='%231F5FA8' stroke-width='1.5'/%3E%3Cpath d='M6 8 L9 11 L6 14 M11 14 H16' fill='none' stroke='%231F5FA8' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=7">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="/">codepandit</a>
+  <a href="/#games">Games</a>
+  <a href="https://prabhanshu.me">Who made this</a>
+</header>
+
+<main class="game-page">
+<div class="wrap">
+<p class="crumb"><a href="/#games">All games</a></p>
+
+<section>
+  <h1>Which Index?</h1>
+  <p class="lede">A slow query, a table and a few possible indexes. Pick the one that lets PostgreSQL read the least, then see how much each choice really read.</p>
+  <div class="game" id="game">
+    <div class="hud"><span id="wi-at">Question 1 of 8</span><span>Right <b id="wi-right">0</b></span><span>Best <b id="wi-best">0 of 8</b></span></div>
+    <div id="wi-question">
+      <div class="wi-query">
+        <p class="wi-about" id="wi-about" tabindex="-1"></p>
+        <pre class="wi-sql" id="wi-sql"></pre>
+        <p class="wi-table" id="wi-table"></p>
+      </div>
+      <p class="wi-ask" id="wi-ask"></p>
+      <div class="wi-picks" id="wi-picks" role="group" aria-labelledby="wi-ask"></div>
+      <div class="wi-result" id="wi-result" hidden>
+        <p aria-live="polite"><b id="wi-verdict"></b> <span id="wi-why"></span></p>
+        <div class="wi-reads">
+          <div><p id="wi-a-title" class="wi-side"></p><p id="wi-a-name"></p><div class="wi-tank" id="wi-a-tank"><canvas class="water" aria-hidden="true"></canvas></div><p id="wi-a-pages"></p></div>
+          <div><p id="wi-b-title" class="wi-side"></p><p id="wi-b-name"></p><div class="wi-tank" id="wi-b-tank"><canvas class="water" aria-hidden="true"></canvas></div><p id="wi-b-pages"></p></div>
+        </div>
+        <button class="btn primary" type="button" id="wi-next">Next question</button>
+      </div>
+    </div>
+    <div class="wi-end" id="wi-end" hidden>
+      <p class="wi-score" id="wi-score" tabindex="-1"></p>
+      <p id="wi-note"></p>
+      <ul id="wi-ideas"></ul>
+      <div class="route-btns"><button class="btn primary" type="button" id="wi-retry"></button><button class="btn" type="button" id="wi-again">Start again</button></div>
+    </div>
+    <div class="game-foot">Use keys 1 to 4, or tap an answer. A page is the 8 kB block PostgreSQL reads at a time. These counts were measured on PostgreSQL 16 with made-up data, so yours will differ.</div>
+  </div>
+</section>
+
+<section class="more">
+  <h2>More games</h2>
+  <ul>
+    <li><a href="/games/incident-terminal/">Incident Terminal</a></li>
+    <li><a href="/games/traffic-router/">Traffic Router</a></li>
+    <li><a href="/games/squash-bugs/">Squash Prod Bugs</a></li>
+    <li><a href="/games/queue-keeper/">Queue Keeper</a></li>
+  </ul>
+</section>
+
+</div>
+</main>
+
+<footer class="foot"><span>codepandit.com</span><a href="https://prabhanshu.me">Prabhanshu Pandit</a></footer>
+
+<script src="/assets/site.js?v=7"></script>
+<script src="/assets/water.js?v=7"></script>
+<script src="/assets/which-index.js?v=7"></script>
+<script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
