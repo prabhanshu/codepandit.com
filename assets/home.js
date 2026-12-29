@@ -1,5 +1,5 @@
 "use strict";
-/* Home page: the 2:14 puzzle, the Incident Terminal sea, the Traffic Router tanks and the bug drops, all on canvas. */
+/* Home page: the 2:14 puzzle, the Incident Terminal sea, the Traffic Router tanks, the bug drops and the job queue, all on canvas. */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const { still, TAU, clamp, mix, smooth, blend, rgb, INK, BLUE, CORAL, CALM, FONT, circle, animate, Water } = Fluid; // water.js
@@ -150,5 +150,42 @@
       } else { d.jolt = 1; tally.textContent = "That one was healthy. Leave it alone."; }
       refresh();
     });
+  }
+
+  /* 5. Queue Keeper: one lane of jobs, or two. Splitting lets the small jobs through. */
+  {
+    const host = $("#lanes"), jobs = [], FILL = [[169, 207, 197], BLUE, [44, 100, 140], CORAL], NAME = "FBD", R = 15, STEP = 35; let split = false, parted = 0, n = 0, wait = 0, size = 0;
+    const WHY = { shared: "Everyone shares one queue, so small jobs wait behind Giant’s.", split: "Giant waits in its own queue now, and small jobs go straight through." };
+    const add = (c, x) => jobs.push({ c, x, y: null, left: 1, seed: n * 1.7 }), pick = () => ++n % 6 === 3 ? (n / 6 | 0) % 3 : 3, lane = j => split && j.c === 3 ? 1 : 0;
+    const lay = w => { size = w; jobs.length = 0; for (let x = w - 34; x > -STEP; x -= STEP) add(pick(), x); };
+    const refresh = animate(host.firstElementChild, (g, w, h, dt, t) => {
+      if (size !== w) lay(w);
+      parted = still.matches ? +split : parted + (split - parted) * (1 - Math.exp(-dt * 6));
+      const end = w - 34, Y = [h * (.5 - .25 * parted), h * (.5 + .25 * parted)], calm = still.matches;
+      for (const k of parted > .02 ? [1, 0] : [0]) {
+        g.fillStyle = "#F6F9FA"; g.beginPath(); g.roundRect(-40, Y[k] - R - 9, w + 38, R * 2 + 18, R + 9); g.fill();
+        g.strokeStyle = rgb(INK); g.lineWidth = 2; circle(g, end, Y[k], R + 5); g.stroke();
+      }
+      for (const k of [0, 1]) {
+        const row = jobs.filter(j => lane(j) === k).sort((a, b) => b.x - a.x); let ahead = end + STEP;
+        row.forEach((j, i) => {
+          const to = ahead - STEP; if (j.x < to) j.x = Math.min(to, j.x + 170 * dt); else j.x += (to - j.x) * (1 - Math.exp(-dt * 7)); ahead = j.x;
+          if (!i && j.x > end - 2) j.left -= dt / .5;
+          j.y = j.y === null || calm ? Y[k] : j.y + (Y[k] - j.y) * (1 - Math.exp(-dt * 9));
+        });
+        const tail = row.length ? row[row.length - 1].x : end;
+        if (!calm && (k || !split) && (k ? split : true) && tail > -STEP + 8) add(split ? 3 : pick(), Math.min(-STEP / 2, tail - STEP));
+      }
+      if (split && !calm && (wait -= dt) < 0) { wait = 1.1; add(n++ % 3, -STEP / 2); }
+      for (let i = jobs.length; i--;) if (jobs[i].left <= 0) jobs.splice(i, 1);
+      for (const j of jobs) {
+        const r = j.x > end - 2 ? R * Math.max(.2, j.left) : R; g.beginPath();
+        for (let k = 0; k <= 28; k++) { const a = k / 28 * TAU, m = r * (1 + .05 * Math.sin(a * 3 + t * 2.4 + j.seed)); g.lineTo(j.x + Math.cos(a) * m, j.y + Math.sin(a) * m); }
+        g.closePath(); g.fillStyle = rgb(FILL[j.c]); g.fill();
+        if (j.c < 3 && r > 10) { g.fillStyle = j.c === 2 ? "#fff" : rgb(INK); g.font = `600 14px ${FONT}`; g.textAlign = "center"; g.fillText(NAME[j.c], j.x, j.y + 5); }
+      }
+    });
+    const buttons = $$("[data-queue]");
+    buttons.forEach(b => b.addEventListener("click", () => { split = b.dataset.queue === "split"; buttons.forEach(x => x.setAttribute("aria-pressed", x === b)); $("#why").textContent = WHY[b.dataset.queue]; refresh(); }));
   }
 })();

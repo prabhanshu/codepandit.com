@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=5">
-<link rel="stylesheet" href="/assets/home.css?v=5">
+<link rel="stylesheet" href="/assets/site.css?v=6">
+<link rel="stylesheet" href="/assets/home.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -77,17 +77,30 @@
     </div>
     <p class="tally" id="tally" aria-live="polite">Go on, pop the orange ones.</p>
   </article>
+
+  <article class="vessel queue" aria-labelledby="qk">
+    <div>
+      <div class="head"><h2 id="qk">Queue Keeper</h2><a class="pill play" href="/games/queue-keeper/" aria-label="Play Queue Keeper">Play</a></div>
+      <p>One huge customer just flooded the job queue. Keep everyone else moving for 90 seconds.</p>
+      <p class="why" id="why" aria-live="polite">Everyone shares one queue, so small jobs wait behind Giant’s.</p>
+      <div class="moves" role="group" aria-label="How to run the queue">
+        <button class="pill" type="button" data-queue="shared" aria-pressed="true">One shared queue</button>
+        <button class="pill" type="button" data-queue="split" aria-pressed="false">Give Giant its own</button>
+      </div>
+    </div>
+    <div class="lanes" id="lanes"><canvas role="img" aria-label="Jobs moving along a queue towards a worker. Most of them belong to Giant."></canvas></div>
+  </article>
 </section>
 
 <section class="next">
   <h2>Coming next</h2>
-  <p><strong>Queue Keeper</strong>, where one huge customer floods the job queue. <strong>Migration Night</strong>, where the move to a new schema crashes halfway. And <strong>Which Index?</strong>, a quiz with one slow query and four indexes.</p>
+  <p><strong>Migration Night</strong>, where the move to a new schema crashes halfway. And <strong>Which Index?</strong>, a quiz with one slow query and four indexes.</p>
 </section>
 </main>
 <footer class="foot"><span>codepandit.com</span><a href="https://prabhanshu.me">Prabhanshu Pandit</a></footer>
 
-<script src="/assets/water.js?v=5"></script>
-<script src="/assets/home.js?v=5"></script>
+<script src="/assets/water.js?v=6"></script>
+<script src="/assets/home.js?v=6"></script>
 <script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
