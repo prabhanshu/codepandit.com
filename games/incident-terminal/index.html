@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/site.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -37,6 +37,7 @@
       </div>
       <div class="game-stage">
         <div class="term">
+          <canvas class="water" aria-hidden="true"></canvas>
           <div class="term-out" id="tm-out" aria-live="polite"></div>
           <form class="term-in" id="tm-form" autocomplete="off">
             <label for="tm-input">oncall@prod-us-west:~$</label>
@@ -61,8 +62,9 @@
 
 <footer class="foot"><span>codepandit.com</span><a href="https://prabhanshu.me">Prabhanshu Pandit</a></footer>
 
-<script src="/assets/site.js?v=3"></script>
-<script src="/assets/incident-terminal.js?v=3"></script>
+<script src="/assets/site.js?v=4"></script>
+<script src="/assets/water.js?v=4"></script>
+<script src="/assets/incident-terminal.js?v=4"></script>
 <script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

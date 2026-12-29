@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/site.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -36,7 +36,7 @@
         <div class="hud"><span>Score <b id="bg-score">0</b></span><span>Incidents <b id="bg-inc">0</b></span><span>Time <b id="bg-time">40</b>s</span><span>Best <b id="bg-best">0</b></span></div>
       </div>
       <div class="game-stage">
-        <div class="bugs-grid" id="bg-grid"></div>
+        <div class="bugs-pool"><canvas class="water" aria-hidden="true"></canvas><div class="bugs-grid" id="bg-grid"></div></div>
         <div class="route-btns"><button class="btn primary" type="button" id="bg-start">Start a 40-second shift</button></div>
         <div class="bench-msg" id="bg-msg" aria-live="polite"></div>
       </div>
@@ -56,8 +56,9 @@
 
 <footer class="foot"><span>codepandit.com</span><a href="https://prabhanshu.me">Prabhanshu Pandit</a></footer>
 
-<script src="/assets/site.js?v=3"></script>
-<script src="/assets/squash-bugs.js?v=3"></script>
+<script src="/assets/site.js?v=4"></script>
+<script src="/assets/water.js?v=4"></script>
+<script src="/assets/squash-bugs.js?v=4"></script>
 <script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

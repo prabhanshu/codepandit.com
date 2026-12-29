@@ -27,6 +27,23 @@ const TM = (() => {
     post:{end:'good', lines:[['good','Postmortem filed: keep the fallback on permanently, add a circuit breaker on the call, and log latency on every outbound request.'],['sys','Next time a dependency slows down, the logs will name it in minutes.']]},
     close:{end:'ok', lines:[['','You sleep well. It happens again next Tuesday, and you write the postmortem then.']]}
   };
+  // The sea behind the terminal rises and falls with the error rate. Mood only: no numbers, no effect on the story.
+  const sea = (() => {
+    const F = Fluid, water = new F.Water(), NIGHT = [45,80,108], SAFE = [42,82,84];
+    const LEVEL = {start:.3, restart:.1, wait:.5, dash:.34, timeout:.66, scale:.74, logs:.46, askteam:.62, disable:.1, fallback:.14, post:.08, close:.08};
+    let level = .3, safe = 0, tint = 0, back = 0;
+    const refresh = F.animate($('.term canvas'), (g, w, h, dt, t) => {
+      tint = F.still.matches ? safe : tint + (safe - tint)*(1 - Math.exp(-dt*1.6));
+      water.step(dt, (u, s) => h*level + Math.sin(u*7 - s*.9)*9 + Math.sin(u*15 + s*1.3)*4, t);
+      water.fill(g, w, h, 28, .09, t*.8, 'rgba(120,164,196,.12)'); water.fill(g, w, h, 13, .13, 1 - t, 'rgba(120,164,196,.14)');
+      water.fill(g, w, h, 0, .06, t, F.rgb(F.blend(NIGHT, SAFE, tint)));
+    });
+    return id => {
+      clearTimeout(back); level = LEVEL[id]; safe = +['fallback','post','close','disable'].includes(id);
+      if(id === 'restart') back = setTimeout(() => { level = .4; refresh(); }, F.still.matches ? 0 : 2200); // it climbs right back
+      refresh();
+    };
+  })();
   let node, mins, mitigatedAt, booted = false, busy = false, visited;
   function line(cls, text){ const d = document.createElement('div'); if(cls) d.className = cls; d.textContent = text; out.appendChild(d); out.scrollTop = out.scrollHeight; return d; }
   function clock(){
@@ -41,7 +58,7 @@ const TM = (() => {
     next();
   }
   function show(id){
-    node = N[id]; visited.add(id);
+    node = N[id]; visited.add(id); sea(id);
     if(node.mitigated && mitigatedAt == null) mitigatedAt = mins;
     if(id === 'disable' && mitigatedAt == null) mitigatedAt = mins;
     line('sys', '');

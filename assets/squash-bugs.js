@@ -4,12 +4,11 @@
    ========================================================= */
 const BG = (() => {
   const NAMES = ['auth','gateway','search','jobs','kafka','redis','postgres','recs','sso','cdn','mailer','reports'];
-  const BUG = '<svg class="bug" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 14 L6 10 M12 20 H5 M12 26 L6 30 M28 14 L34 10 M28 20 H35 M28 26 L34 30 M17 9 L14 5 M23 9 L26 5"/></g><ellipse cx="20" cy="21" rx="8" ry="11" fill="currentColor"/><line x1="20" y1="12" x2="20" y2="32" stroke="var(--coral)" stroke-width="1.5"/></svg>';
   const grid = $('#bg-grid');
   const tiles = NAMES.map(n => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tile';
-    b.innerHTML = `<span class="t-name">${n}</span><span class="t-stat">p95 ${120 + Math.floor(Math.random()*180)} ms</span>${BUG}`;
+    b.innerHTML = `<span class="t-name">${n}</span><span class="t-stat">p95 ${120 + Math.floor(Math.random()*180)} ms</span>`;
     grid.appendChild(b);
     return {el:b, name:n, state:'ok', timer:0};
   });
@@ -83,5 +82,48 @@ const BG = (() => {
   }
   $('#bg-start').addEventListener('click', start);
   document.addEventListener('visibilitychange', () => { if(document.hidden) stop(false); });
+
+  /* The board as water: each service is a soft drop behind its button. It only reads tile state, never changes it. */
+  {
+    const F = Fluid, canvas = $('.bugs-pool canvas'), spray = [];
+    const INKY = {ok:[159,203,191], bug:F.CORAL, deploy:[47,107,94], incident:[180,72,43], squash:F.CORAL};
+    const drops = tiles.map((t, i) => ({t, seen:'ok', col:INKY.ok, heat:0, grow:1, jolt:0, seed:i*1.7, k:.93 + (i*37 % 10)*.012}));
+    const burst = (x, y, r) => { for(let i = 0; i < 18; i++){ const a = Math.random()*F.TAU, v = 80 + Math.random()*260; spray.push({x:x + Math.cos(a)*r*.5, y:y + Math.sin(a)*r*.4, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 120, r:3 + Math.random()*r*.16}); } };
+    const refresh = F.animate(canvas, (g, w, h, dt, t) => {
+      const calm = F.still.matches, ease = k => calm ? 1 : 1 - Math.exp(-dt*k);
+      // splashes go behind the drops so they never cross a label
+      for(let i = spray.length; i--;){ const p = spray[i]; p.vy += 620*dt; p.x += p.vx*dt; p.y += p.vy*dt; p.r *= Math.exp(-dt*1.6); if(p.r < 1 || p.y > h + 20){ spray.splice(i, 1); continue; } g.fillStyle = F.rgb(F.CORAL); F.circle(g, p.x, p.y, p.r); g.fill(); }
+      for(const d of drops){
+        const e = d.t.el, s = d.t.state, x = e.offsetLeft + e.offsetWidth/2, y = e.offsetTop + e.offsetHeight/2, rx = e.offsetWidth/2*d.k, ry = e.offsetHeight/2*d.k;
+        if(s !== d.seen){
+          if(s === 'squash' && !calm){ burst(x, y, ry); d.grow = .25; }
+          if(s === 'incident') d.jolt = 1;
+          if(s === 'deploy' || s === 'incident') d.col = INKY[s]; // white text needs its dark drop at once
+          if(s === 'ok' && (d.seen === 'deploy' || d.seen === 'incident')) d.col = INKY.ok;
+          if(s === 'squash'){ d.col = INKY.ok; d.heat = 0; }
+          d.seen = s;
+        }
+        d.col = F.blend(d.col, s === 'squash' ? INKY.ok : INKY[s], ease(12));
+        d.heat += ((s === 'bug') - d.heat)*ease(12); d.grow += (1 - d.grow)*ease(7); d.jolt *= Math.exp(-dt*3);
+        const wob = .022 + d.heat*.02 + d.jolt*.07, sx = calm ? 0 : Math.sin(t*(d.heat > .5 ? 9 : .6) + d.seed)*(1 + d.heat*2);
+        g.beginPath();
+        for(let k = 0; k <= 56; k++){
+          const a = k/56*F.TAU, m = d.grow*(1 + wob*Math.sin(a*3 + t*2 + d.seed) + wob*.8*Math.sin(a*2 - t*(2.4 + d.jolt*9) + d.seed)), ca = Math.cos(a), sa = Math.sin(a);
+          g.lineTo(x + sx + Math.sign(ca)*Math.abs(ca)**.82*rx*m, y + Math.sign(sa)*Math.abs(sa)**.82*ry*m);
+        }
+        g.closePath(); g.fillStyle = F.rgb(d.col); g.fill();
+        if(d.heat > .05){ // eyes and feelers, above the name
+          g.globalAlpha = d.heat; g.strokeStyle = g.fillStyle = F.rgb(F.INK); g.lineWidth = 2.5; g.lineCap = 'round';
+          for(const q of [-1, 1]){
+            F.circle(g, x + sx + q*ry*.24, y - ry*.5, 4); g.fill();
+            g.beginPath(); g.moveTo(x + sx + q*ry*.26, y - ry*.9); g.quadraticCurveTo(x + sx + q*ry*.32, y - ry*1.16, x + sx + q*ry*.56, y - ry*1.16 + (calm ? 0 : Math.sin(t*12 + q)*2)); g.stroke();
+          }
+          g.globalAlpha = 1;
+        }
+      }
+    });
+    // with reduced motion nothing loops, so redraw when a tile changes
+    new MutationObserver(() => { if(F.still.matches) refresh(); }).observe(grid, {subtree:true, attributes:true, attributeFilter:['class']});
+  }
   return {stop};
 })();
