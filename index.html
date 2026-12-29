@@ -2,55 +2,102 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>codepandit · Technical games about running production</title>
-<meta name="description" content="Small browser games about running production systems: route traffic, squash bugs and work a real incident.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codepandit: browser games about running production</title>
+<meta name="description" content="Short browser games and quizzes about keeping production running, each from a real backend problem.">
 <link rel="canonical" href="https://codepandit.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="codepandit">
-<meta property="og:title" content="codepandit · Technical games about running production">
-<meta property="og:description" content="Small browser games about running production systems: route traffic, squash bugs and work a real incident.">
+<meta property="og:title" content="codepandit: browser games about running production">
+<meta property="og:description" content="Short browser games and quizzes about keeping production running, each from a real backend problem.">
 <meta property="og:url" content="https://codepandit.com/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1' y='1' width='20' height='20' fill='%23F2F6FA' stroke='%231F5FA8' stroke-width='1.5'/%3E%3Cpath d='M6 8 L9 11 L6 14 M11 14 H16' fill='none' stroke='%231F5FA8' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<header class="bar">
-  <div class="wrap">
-    <a class="brand" href="/">codepandit</a>
-    <nav class="nav-sm" aria-label="Site">
-      <a href="/#games">Games</a>
-    </nav>
-    <div class="bar-icons">
-      <a class="bar-link" href="https://prabhanshu.me/">Portfolio</a>
-      <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Switch theme">Auto</button>
-    </div>
-  </div>
+<header class="site-header">
+  <a class="home" href="/">codepandit</a>
+  <a href="#games">Games</a>
+  <a href="https://prabhanshu.me">Who made this</a>
 </header>
 
-<main class="wrap" id="top">
-<p class="moved">Looking for Prabhanshu Pandit's portfolio? It has moved to <a href="https://prabhanshu.me/">prabhanshu.me</a>.</p>
-
-<section class="intro">
-  <p class="kicker">Technical games</p>
-  <h1>Take the pager for a minute</h1>
-  <p>Small browser games about running production systems. Each one is based on a real problem from backend work. Quizzes are next.</p>
+<main>
+<section class="puzzle" aria-labelledby="q">
+  <div class="stage">
+    <div class="question">
+      <h1 id="q">What broke at&nbsp;2:14?</h1>
+      <p>Pages went from 200 milliseconds to 9 seconds. Traffic stayed flat, and database queries stayed fast.</p>
+    </div>
+    <div class="bars" id="bars" role="img"></div>
+  </div>
+  <div class="times" aria-hidden="true"><span>2:00 am</span><span>2:14</span><span>2:30</span></div>
+  <div class="choices" id="choices" role="group" aria-label="Pick the cause">
+    <button type="button" data-cause="traffic" aria-pressed="false">A traffic spike</button>
+    <button type="button" data-cause="query" aria-pressed="false">A slow database query</button>
+    <button type="button" data-cause="service" aria-pressed="false">A slow service we call</button>
+    <button type="button" data-cause="leak" aria-pressed="false">A memory leak</button>
+  </div>
+  <div class="reply" aria-live="polite">
+    <p id="reply">Pick the most likely cause.</p>
+    <a id="continue" href="/games/incident-terminal/" hidden>Now fix it in Incident Terminal</a>
+  </div>
 </section>
 
-<section class="sec" id="games">
-  <ul class="cards">
-    <li><a class="card" href="/games/traffic-router/"><span class="kicker">Canvas · keyboard or tap</span><h3>Traffic Router</h3><p>Route requests to services before they time out, without tripping a circuit breaker.</p><span class="go">Play →</span></a></li>
-    <li><a class="card" href="/games/squash-bugs/"><span class="kicker">40-second shift</span><h3>Squash Prod Bugs</h3><p>Click bugs before they become incidents. Leave the healthy deploys alone.</p><span class="go">Play →</span></a></li>
-    <li><a class="card" href="/games/incident-terminal/"><span class="kicker">Text adventure</span><h3>Incident Terminal</h3><p>It's launch night and you're on call. Work a real incident from first page to postmortem.</p><span class="go">Play →</span></a></li>
-  </ul>
+<section class="games" id="games" aria-label="Games">
+  <div class="wrap">
+    <div class="lead">
+      <div class="lead-text">
+        <h2>Incident Terminal</h2>
+        <p>It's launch night and you're on call. Every move costs minutes. Find the cause, fix it, then decide whether to write the postmortem.</p>
+        <a class="button" href="/games/incident-terminal/">Play Incident Terminal</a>
+      </div>
+      <div class="terminal">
+        <p class="alert">PAGE prod-us-west p99 latency above 9s</p>
+        <p>Error rate 18% and climbing. Tonight is launch night for the new recommendations panel.</p>
+        <p>[1] Open the dashboards<br>[2] Restart every app pod<br>[3] Post in #incident and wait for someone</p>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="router">
+        <svg viewBox="0 0 620 260" role="img" aria-label="Three services with four slots each. The third is full.">
+          <g fill="var(--line-soft)"><rect y="16" width="620" height="60" rx="30"/><rect y="100" width="620" height="60" rx="30"/></g>
+          <rect y="184" width="620" height="60" rx="30" fill="var(--coral-soft)"/>
+          <g fill="var(--blue)"><rect x="10" y="26" width="140" height="40" rx="20"/><rect x="160" y="26" width="140" height="40" rx="20"/><rect x="10" y="110" width="140" height="40" rx="20"/></g>
+          <g fill="var(--coral)"><rect x="10" y="194" width="140" height="40" rx="20"/><rect x="160" y="194" width="140" height="40" rx="20"/><rect x="310" y="194" width="140" height="40" rx="20"/><rect x="460" y="194" width="150" height="40" rx="20"/></g>
+        </svg>
+        <h2>Traffic Router</h2>
+        <p>Send each request to a service before it times out. Each service holds four. Send a fifth and its circuit breaker opens.</p>
+        <a href="/games/traffic-router/">Play Traffic Router</a>
+      </div>
+      <div class="bugs">
+        <svg viewBox="0 0 380 270" role="img" aria-label="Twelve services, one with a bug">
+          <g fill="var(--green-soft)"><rect width="86" height="80" rx="24"/><rect x="98" width="86" height="80" rx="24"/><rect x="196" width="86" height="80" rx="24"/><rect x="294" width="86" height="80" rx="24"/><rect y="94" width="86" height="80" rx="24"/><rect x="98" y="94" width="86" height="80" rx="24"/><rect x="294" y="94" width="86" height="80" rx="24"/><rect y="188" width="86" height="80" rx="24"/><rect x="98" y="188" width="86" height="80" rx="24"/><rect x="196" y="188" width="86" height="80" rx="24"/><rect x="294" y="188" width="86" height="80" rx="24"/></g>
+          <rect x="196" y="94" width="86" height="80" rx="24" fill="var(--coral)"/>
+          <path d="M224 122 L214 114 M222 136 H210 M224 149 L214 157 M254 122 L264 114 M256 136 H268 M254 149 L264 157" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="239" cy="137" rx="15" ry="20" fill="var(--ink)"/><path d="M239 124 V156" stroke="var(--coral)" stroke-width="3"/>
+        </svg>
+        <h2>Squash Prod Bugs</h2>
+        <p>A 40-second shift. Click bugs before they page someone, and leave the healthy deploys alone.</p>
+        <a href="/games/squash-bugs/">Play Squash Prod Bugs</a>
+      </div>
+    </div>
+  </div>
 </section>
 
-<footer><span>© 2026 codepandit.com</span><span>Made by <a href="https://prabhanshu.me/">Prabhanshu Pandit</a></span></footer>
+<section class="next">
+  <div class="wrap">
+    <h2>Coming next</h2>
+    <p><strong>Queue Keeper</strong>, where one huge customer floods the job queue. <strong>Migration Night</strong>, where the move to a new schema crashes halfway. And <strong>Which Index?</strong>, a quiz with one slow query and four indexes.</p>
+  </div>
+</section>
 </main>
-<script src="/assets/site.js"></script>
+
+<footer class="site-footer"><span>codepandit.com</span><a href="https://prabhanshu.me">Prabhanshu Pandit</a></footer>
+
+<script src="/assets/read-the-graph.js"></script>
 <script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -4,12 +4,12 @@
    ========================================================= */
 const BG = (() => {
   const NAMES = ['auth','gateway','search','jobs','kafka','redis','postgres','recs','sso','cdn','mailer','reports'];
-  const BUG = '<svg class="bug" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 14 L6 10 M12 20 H5 M12 26 L6 30 M28 14 L34 10 M28 20 H35 M28 26 L34 30 M17 9 L14 5 M23 9 L26 5"/></g><ellipse cx="20" cy="21" rx="8" ry="11" fill="currentColor"/><line x1="20" y1="12" x2="20" y2="32" stroke="var(--paper)" stroke-width="1.5"/></svg>';
+  const BUG = '<svg class="bug" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 14 L6 10 M12 20 H5 M12 26 L6 30 M28 14 L34 10 M28 20 H35 M28 26 L34 30 M17 9 L14 5 M23 9 L26 5"/></g><ellipse cx="20" cy="21" rx="8" ry="11" fill="currentColor"/><line x1="20" y1="12" x2="20" y2="32" stroke="var(--coral)" stroke-width="1.5"/></svg>';
   const grid = $('#bg-grid');
   const tiles = NAMES.map(n => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tile';
-    b.innerHTML = `<span class="t-dot"></span><span class="t-name">${n}</span><span class="t-stat">p95 ${120 + Math.floor(Math.random()*180)} ms</span>${BUG}`;
+    b.innerHTML = `<span class="t-name">${n}</span><span class="t-stat">p95 ${120 + Math.floor(Math.random()*180)} ms</span>${BUG}`;
     grid.appendChild(b);
     return {el:b, name:n, state:'ok', timer:0};
   });
@@ -37,7 +37,7 @@ const BG = (() => {
       t.timer = setTimeout(() => {
         if(t.state !== 'bug' || !run) return;
         inc++; combo = 0; hud(); msg(`${t.name} paged someone. Incident opened.`);
-        setState(t, 'incident', 'INCIDENT');
+        setState(t, 'incident', 'Incident');
         t.timer = setTimeout(() => setState(t, 'ok'), 900);
       }, Math.max(750, 1750 - elapsed*25));
     }

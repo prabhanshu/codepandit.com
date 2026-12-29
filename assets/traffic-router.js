@@ -7,9 +7,9 @@ const TR = (() => {
   const CAP = 4, BUDGET = 10, QMAX = 11, TTL = 6500;
   const SVC = [{name:'Rails API', ms:620},{name:'Search', ms:900},{name:'Recs (slow)', ms:1450}];
   const WIDE = {tall:false, W:720, H:380, GW:{x:24, y:40, w:190, h:304}, box:i => ({x:450, y:40 + i*108, w:250, h:88}),
-    ox:214, oy:64, tx:330, hudX:450, footX:24, footY:368, msgX:450, msgY:368};
+    ox:214, oy:60, tx:330, hudX:450, footX:24, footY:368, msgX:450, msgY:368};
   const TALL = {tall:true, W:360, H:548, GW:{x:16, y:56, w:328, h:100}, box:i => ({x:28, y:188 + i*104, w:316, h:90}),
-    ox:16, oy:106, tx:8, hudX:16, footX:16, footY:516, msgX:16, msgY:536};
+    ox:26, oy:103, tx:8, hudX:16, footX:16, footY:516, msgX:16, msgY:536};
   let L = WIDE;
   let st, raf = 0, last = 0;
   let best = +(store.get('cp-tr-best') || 0);
@@ -67,42 +67,42 @@ const TR = (() => {
     });
   }
   function rrect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  function pill(x,y,w,h,col){ ctx.fillStyle = col; rrect(x,y,w,h,Math.min(w,h)/2); ctx.fill(); }
   function draw(){
     if(!st) reset();
     const c = colors(), mono = c.mono || 'monospace', disp = c.disp || 'sans-serif';
     const {W, H, GW, tall} = L, BOX = L.box;
     ctx.save();
     ctx.fillStyle = c.paper; ctx.fillRect(0,0,W,H);
-    if(st.shake > 0) ctx.translate((Math.random()-.5)*4, (Math.random()-.5)*4);
-    ctx.textBaseline = 'alphabetic';
-    // gateway
-    ctx.strokeStyle = c.line; ctx.lineWidth = 1.5; ctx.strokeRect(GW.x, GW.y, GW.w, GW.h);
-    ctx.fillStyle = c.line; ctx.font = `700 11px ${mono}`;
-    ctx.fillText('GATEWAY QUEUE', GW.x, GW.y - 10);
-    ctx.fillStyle = c.muted; ctx.font = `10px ${mono}`;
-    ctx.fillText(`${st.q.length}/${QMAX}`, GW.x + GW.w - 34, GW.y - 10);
-    st.q.forEach((r, k) => {
-      const left = 1 - r.age/TTL, col = left > .5 ? c.line : left > .25 ? c.amber : c.red;
-      if(tall){
-        const w = 22, h = GW.h - 34, x = GW.x + 10 + k*28, y = GW.y + 14;
-        ctx.fillStyle = c.panel; rrect(x,y,w,h,3); ctx.fill();
-        ctx.fillStyle = col; const fh = Math.max(6, h*left); rrect(x, y + h - fh, w, fh, 3); ctx.fill();
-        if(k === 0){ ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; rrect(x-3,y-3,w+6,h+6,4); ctx.stroke(); ctx.fillStyle = c.ink; ctx.font = `700 9px ${mono}`; ctx.fillText('NEXT', x - 2, y + h + 13); }
-      } else {
-        const y = GW.y + 10 + k*26, x = GW.x + 10, w = GW.w - 20, h = 20;
-        ctx.fillStyle = c.panel; rrect(x,y,w,h,3); ctx.fill();
-        ctx.fillStyle = col; rrect(x, y, Math.max(6, w*left), h, 3); ctx.fill();
-        ctx.fillStyle = c.paper; ctx.font = `10px ${mono}`;
-        ctx.fillText(k === 0 ? 'NEXT  req' : 'req', x + 8, y + 14);
-        if(k === 0){ ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; rrect(x-3,y-3,w+6,h+6,4); ctx.stroke(); }
+    if(st.shake > 0 && !reduced) ctx.translate((Math.random()-.5)*4, (Math.random()-.5)*4);
+    ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+    // gateway: one pill per queue place, filled by the time the request has left
+    ctx.fillStyle = c.ink; ctx.font = `600 12px ${mono}`;
+    ctx.fillText('Gateway queue', GW.x, GW.y - 10);
+    ctx.fillStyle = c.muted; ctx.font = `12px ${mono}`; ctx.textAlign = 'right';
+    ctx.fillText(`${st.q.length}/${QMAX}`, GW.x + GW.w, GW.y - 10); ctx.textAlign = 'left';
+    for(let k = 0; k < QMAX; k++){
+      const r = st.q[k], left = r ? 1 - r.age/TTL : 0, col = left > .5 ? c.blue : left > .25 ? c.rise : c.coral;
+      const x = tall ? GW.x + 10 + k*28 : GW.x + 40, y = tall ? GW.y + 14 : GW.y + 10 + k*26;
+      const w = tall ? 22 : GW.w - 40, h = tall ? GW.h - 34 : 20;
+      pill(x, y, w, h, r ? c.soft : c.panel);
+      if(!r) continue;
+      if(tall){ const fh = Math.max(w, h*left); pill(x, y + h - fh, w, fh, col); }
+      else pill(x, y, Math.max(h, w*left), h, col);
+      if(k === 0){
+        ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; rrect(x-3, y-3, w+6, h+6, Math.min(w,h)/2 + 3); ctx.stroke();
+        ctx.fillStyle = c.ink; ctx.font = `600 12px ${mono}`;
+        if(tall) ctx.fillText('Next', x - 3, y + h + 17); else ctx.fillText('Next', GW.x, y + 14);
       }
-    });
-    // wires: (ox,oy) -> (tx,oy) -> (tx,ty) -> (b.x,ty)
-    st.svcs.forEach((s,i) => {
+    }
+    // wires: (ox,oy) -> (tx,oy) -> (tx,ty) -> (b.x,ty); broken ones are drawn last so they stay visible
+    st.svcs.map((s,i) => ({s,i})).sort((a,b) => (a.s.down > 0) - (b.s.down > 0)).forEach(({s,i}) => {
       const b = BOX(i), ty = b.y + b.h/2;
-      ctx.strokeStyle = s.down > 0 ? c.red : c.line; ctx.lineWidth = 1.2;
-      ctx.setLineDash(s.down > 0 ? [4,4] : []);
-      ctx.beginPath(); ctx.moveTo(L.ox, L.oy); ctx.lineTo(L.tx, L.oy); ctx.lineTo(L.tx, ty); ctx.lineTo(b.x, ty); ctx.stroke();
+      ctx.strokeStyle = s.down > 0 ? c.coral : c.soft; ctx.lineWidth = 3;
+      ctx.setLineDash(s.down > 0 ? [6,6] : []);
+      ctx.beginPath(); ctx.moveTo(s.down > 0 ? L.tx : L.ox + (tall ? -3 : 3), s.down > 0 ? ty : L.oy);
+      if(!(s.down > 0)){ ctx.lineTo(L.tx, L.oy); ctx.lineTo(L.tx, ty); }
+      ctx.lineTo(b.x, ty); ctx.stroke();
       ctx.setLineDash([]);
     });
     st.pk.forEach(p => {
@@ -111,55 +111,54 @@ const TR = (() => {
       if(d < L1){ x = L.ox + Math.sign(L.tx-L.ox)*d; y = L.oy; }
       else if(d < L1+L2){ x = L.tx; y = L.oy + Math.sign(ty-L.oy)*(d-L1); }
       else { x = L.tx + Math.sign(b.x-L.tx)*(d-L1-L2); y = ty; }
-      ctx.fillStyle = c.line; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = c.line; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
     });
-    // services
+    // services: a rounded track with four slots, blue when healthy, coral when full or open
     st.svcs.forEach((s,i) => {
-      const b = BOX(i), down = s.down > 0;
-      ctx.fillStyle = s.flash > 0 ? c.panel : c.paper; ctx.fillRect(b.x, b.y, b.w, b.h);
-      ctx.strokeStyle = down ? c.red : c.line; ctx.lineWidth = down ? 2 : 1.5;
-      ctx.setLineDash(down ? [5,4] : []); ctx.strokeRect(b.x, b.y, b.w, b.h); ctx.setLineDash([]);
-      ctx.fillStyle = c.ink; ctx.font = `700 13px ${mono}`;
-      ctx.fillText(`${i+1} · ${s.name}`, b.x + 12, b.y + 22);
-      ctx.fillStyle = down ? c.red : c.muted; ctx.font = `10px ${mono}`;
-      ctx.fillText(down ? `BREAKER OPEN ${(s.down/1000).toFixed(1)}s` : `${s.ms} ms / request`, b.x + 12, b.y + 38);
+      const b = BOX(i), down = s.down > 0, hot = down || s.q + s.inflight >= CAP;
+      ctx.fillStyle = c.ink; ctx.font = `600 13px ${mono}`;
+      ctx.fillText(`${i+1}  ${s.name}`, b.x, b.y + 14);
+      ctx.fillStyle = down ? c.red : c.muted; ctx.font = `12px ${mono}`; ctx.textAlign = 'right';
+      ctx.fillText(down ? `Breaker open ${(s.down/1000).toFixed(1)}s` : `${s.ms} ms each`, b.x + b.w, b.y + 14); ctx.textAlign = 'left';
+      pill(b.x, b.y + 24, b.w, 40, hot ? c.coralSoft : c.soft);
+      if(s.flash > 0){ ctx.strokeStyle = c.red; ctx.lineWidth = 2; rrect(b.x, b.y + 24, b.w, 40, 20); ctx.stroke(); }
+      const sw = (b.w - 12 - (CAP-1)*6) / CAP;
       for(let k = 0; k < CAP; k++){
-        const sx = b.x + 12 + k*30, sy = b.y + 50;
-        ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.strokeRect(sx, sy, 24, 24);
-        if(k < s.q){ ctx.fillStyle = k === 0 ? c.line : c.soft; ctx.fillRect(sx+3, sy+3, 18, 18); }
-        else if(k < s.q + s.inflight){ ctx.setLineDash([2,2]); ctx.strokeRect(sx+4, sy+4, 16, 16); ctx.setLineDash([]); }
+        const sx = b.x + 6 + k*(sw + 6), sy = b.y + 30, col = hot ? c.coral : c.blue;
+        if(k < s.q) pill(sx, sy, sw, 28, col);
+        else if(k < s.q + s.inflight){ ctx.strokeStyle = col; ctx.lineWidth = 2; rrect(sx+1, sy+1, sw-2, 26, 13); ctx.stroke(); }
       }
-      const px = b.x + 140, pw = b.w - 152;
-      ctx.strokeStyle = c.soft; ctx.strokeRect(px, b.y + 58, pw, 8);
-      ctx.fillStyle = c.ok; ctx.fillRect(px, b.y + 58, pw*s.prog, 8);
-      ctx.fillStyle = c.muted; ctx.font = `9px ${mono}`; ctx.fillText('processing', px, b.y + 80);
+      ctx.fillStyle = c.muted; ctx.font = `11px ${mono}`; ctx.fillText('processing', b.x, b.y + 82);
+      const px = b.x + 80, pw = b.w - 80;
+      pill(px, b.y + 75, pw, 6, c.soft);
+      if(s.prog > 0) pill(px, b.y + 75, Math.max(6, pw*Math.min(1, s.prog)), 6, c.ok);
     });
     // HUD
-    ctx.fillStyle = c.ink; ctx.font = `700 12px ${mono}`;
-    ctx.fillText(`SERVED ${st.served}`, L.hudX, 22);
-    ctx.fillStyle = c.muted; ctx.font = `10px ${mono}`; ctx.fillText('ERROR BUDGET', L.hudX + 110, 22);
-    for(let k = 0; k < BUDGET; k++){ ctx.fillStyle = k < BUDGET - st.dropped ? c.ok : c.soft; ctx.fillRect(L.hudX + 110 + k*14, 27, 10, 4); }
-    ctx.fillStyle = c.muted; ctx.font = `10px ${mono}`; ctx.fillText(`T+${Math.floor(st.t/1000)}s`, L.footX, L.footY);
-    if(st.spike > 0 && st.phase === 'run'){ ctx.fillStyle = c.red; ctx.font = `700 11px ${mono}`; ctx.fillText('▲ TRAFFIC SPIKE', L.footX + 70, L.footY); }
-    if(st.msgT > 0 && st.phase === 'run'){ ctx.fillStyle = c[st.msgC] || c.muted; ctx.font = `11px ${mono}`; ctx.fillText(st.msg, L.msgX, L.msgY); }
+    ctx.fillStyle = c.ink; ctx.font = `600 13px ${mono}`;
+    ctx.fillText(`Served ${st.served}`, L.hudX, 18);
+    ctx.fillStyle = c.muted; ctx.font = `12px ${mono}`; ctx.fillText('Error budget', L.hudX + 110, 14);
+    for(let k = 0; k < BUDGET; k++) pill(L.hudX + 110 + k*14, 20, 10, 5, k < BUDGET - st.dropped ? c.ok : c.coralSoft);
+    ctx.fillStyle = c.muted; ctx.font = `12px ${mono}`; ctx.fillText(`T+${Math.floor(st.t/1000)}s`, L.footX, L.footY);
+    if(st.spike > 0 && st.phase === 'run'){ ctx.fillStyle = c.red; ctx.font = `600 12px ${mono}`; ctx.fillText('Traffic spike', L.footX + 70, L.footY); }
+    if(st.msgT > 0 && st.phase === 'run'){ ctx.fillStyle = c[st.msgC] || c.muted; ctx.font = `12px ${mono}`; ctx.textAlign = tall ? 'left' : 'right'; ctx.fillText(st.msg, tall ? L.msgX : W - 20, L.msgY); ctx.textAlign = 'left'; }
     // overlay
     if(st.phase !== 'run'){
-      ctx.fillStyle = c.paper; ctx.globalAlpha = .92; ctx.fillRect(0,0,W,H); ctx.globalAlpha = 1;
+      ctx.fillStyle = c.paper; ctx.globalAlpha = .7; ctx.fillRect(0,0,W,H); ctx.globalAlpha = 1;
       const bw = Math.min(380, W - 32), bh = 224, bx = (W - bw)/2, by = (H - bh)/2;
-      ctx.strokeStyle = c.line; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = c.panel; rrect(bx, by, bw, bh, 20); ctx.fill();
       ctx.textAlign = 'center'; ctx.fillStyle = c.ink;
-      ctx.font = `800 26px ${disp}`;
+      ctx.font = `500 28px ${disp}`;
       ctx.fillText(st.phase === 'over' ? 'Error budget spent' : st.phase === 'paused' ? 'Paused' : 'Traffic Router', W/2, by + 46);
       let lines;
       if(st.phase === 'over'){
         const tip = st.served >= 120 ? ['That would hold up at','27k requests a minute.'] : st.served >= 60 ? ['Solid. Watch the slow','service during spikes.'] : ['Tip: keep Recs light.','It is the slowest service.'];
         lines = [`Served ${st.served} requests`, `in ${Math.floor(st.t/1000)} seconds.`, ...tip];
       } else lines = ['Send each request to a service','before it times out.','Full service = breaker opens.','10 drops = game over.'];
-      ctx.font = `12px ${mono}`; ctx.fillStyle = c.muted;
+      ctx.font = `13px ${mono}`; ctx.fillStyle = c.muted;
       lines.forEach((t, k) => ctx.fillText(t, W/2, by + 78 + k*19));
-      ctx.fillStyle = c.line; ctx.fillRect(W/2 - 90, by + bh - 52, 180, 36);
-      ctx.fillStyle = c.paper; ctx.font = `700 13px ${mono}`;
-      ctx.fillText(st.phase === 'over' ? 'PLAY AGAIN' : st.phase === 'paused' ? 'RESUME' : 'START', W/2, by + bh - 29);
+      pill(W/2 - 90, by + bh - 56, 180, 40, c.ink);
+      ctx.fillStyle = c.paper; ctx.font = `600 14px ${mono}`;
+      ctx.fillText(st.phase === 'over' ? 'Play again' : st.phase === 'paused' ? 'Resume' : 'Start', W/2, by + bh - 31);
       ctx.textAlign = 'left';
     }
     ctx.restore();
@@ -195,7 +194,6 @@ const TR = (() => {
   document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); });
   size(); reset(); draw();
   let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { size(); draw(); }, 120); });
-  if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => draw());
-  $('#theme-btn').addEventListener('click', () => draw());
+  if(document.fonts) document.fonts.load('500 26px "Schibsted Grotesk"').then(() => draw()).catch(() => {});
   return {pause, draw, redraw(){ size(); draw(); }};
 })();
