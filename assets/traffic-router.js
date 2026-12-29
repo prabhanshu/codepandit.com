@@ -6,10 +6,10 @@ const TR = (() => {
   const cv = $('#tr-canvas'), ctx = cv.getContext('2d');
   const CAP = 4, BUDGET = 10, QMAX = 11, TTL = 6500;
   const SVC = [{name:'Rails API', ms:620},{name:'Search', ms:900},{name:'Recs (slow)', ms:1450}];
-  // m margin, gap between tanks, q* the row of waiting requests, ty/th the tanks, fy footer, my message
+  // m margin, gap between services, nx/ny/nr the next request, w* the ones waiting behind it, ty/th the services, fy footer, my message
   const layout = o => { const w = (o.W - o.m*2 - o.gap*2)/3; return {...o, box:i => ({x:o.m + i*(w + o.gap), y:o.ty - o.head, w, h:o.th + o.head})}; };
-  const WIDE = layout({tall:false, W:720, H:396, m:12, gap:20, qx:34, qy:76, qs:48, qr:17, ty:142, th:220, head:24, fy:386, mx:708, my:386});
-  const TALL = layout({tall:true, W:360, H:520, m:8, gap:10, qx:24, qy:78, qs:31, qr:12.5, ty:164, th:296, head:40, fy:486, mx:8, my:508});
+  const WIDE = layout({tall:false, W:720, H:408, m:12, gap:20, nx:360, ny:64, nr:20, wx:408, wy:64, ws:29, wr:10, ty:134, th:232, head:26, fy:396, mx:708, my:396});
+  const TALL = layout({tall:true, W:360, H:500, m:8, gap:10, nx:180, ny:100, nr:17, wx:112, wy:58, ws:25, wr:9, ty:182, th:264, head:40, fy:468, mx:8, my:490});
   let L = WIDE;
   let st, raf = 0, last = 0;
   let best = +(store.get('cp-tr-best') || 0);
@@ -72,19 +72,20 @@ const TR = (() => {
   // How the tanks look right now. Follows the game state and never feeds back into it.
   const F = Fluid, spray = [];
   let look, vt = 0;
-  function calmLook(){ look = SVC.map(() => ({level:0, slosh:0, warm:0, q:0, down:false})); spray.length = 0; vt = 0; }
+  function calmLook(){ look = SVC.map(() => ({shift:0, land:0, warm:0, q:0, down:false})); spray.length = 0; vt = 0; }
   calmLook();
   const midX = i => { const b = L.box(i); return b.x + b.w/2; };
-  const surface = i => L.ty + L.th - look[i].level*L.th*.9;
+  const PAD = 8, slotH = () => (L.th - PAD*(CAP+1))/CAP, slotY = k => L.ty + L.th - (k+1)*(slotH() + PAD); // k = 0 is the bottom space
+  const landing = i => slotY(Math.min(CAP-1, st.svcs[i].q)) + slotH()/2;
   function splash(x, y, n, v){ if(!reduced) for(let k = 0; k < n; k++) spray.push({x, y, vx:(Math.random()-.5)*v, vy:-60 - Math.random()*v*.6, r:2 + Math.random()*3.5}); }
   function follow(dt){
     st.svcs.forEach((s, i) => {
       const k = look[i], down = s.down > 0, ease = r => reduced ? 1 : 1 - Math.exp(-dt*r);
-      if(s.q > k.q){ k.slosh = Math.min(1.4, k.slosh + .6); splash(midX(i), surface(i), 5, 130); }
-      if(down && !k.down){ k.slosh = 1.8; splash(midX(i), L.ty, 22, 330); }
-      k.q = s.q; k.down = down; k.slosh = reduced ? 0 : k.slosh*Math.exp(-dt*1.5);
-      k.level += (Math.max(0, s.q - s.prog)/CAP - k.level)*ease(12);
-      k.warm += ((down || s.q + s.inflight >= CAP) - k.warm)*ease(9);
+      if(s.q > k.q){ k.land = 1; splash(midX(i), slotY(s.q-1) + 4, 5, 130); }
+      if(s.q < k.q) k.shift = 1; // one finished, the rest move down
+      if(down && !k.down) splash(midX(i), L.ty, 22, 330);
+      k.q = s.q; k.down = down; k.shift *= 1 - ease(14); k.land *= 1 - ease(6);
+      k.warm += ((down || s.q + s.inflight >= CAP) - k.warm)*ease(12);
     });
     for(let i = spray.length; i--;){ const p = spray[i]; p.vy += 700*dt; p.x += p.vx*dt; p.y += p.vy*dt; p.r *= Math.exp(-dt); if(p.y > L.ty + L.th || p.r < 1) spray.splice(i, 1); }
   }
@@ -111,47 +112,49 @@ const TR = (() => {
     text(`Served ${st.served}`, L.m, 18, 13, c.ink, true);
     text('Error budget', W - L.m - 146, 18, 12, c.muted, false, 'right');
     for(let k = 0; k < BUDGET; k++) pill(W - L.m - 136 + k*14, 10, 10, 8, k < BUDGET - st.dropped ? c.ok : c.coralSoft);
-    // gateway: the row of waiting requests, next one first
-    text(`Gateway queue ${st.q.length}/${QMAX}`, L.m, 46, 12, c.muted);
-    for(let k = 0; k < QMAX; k++){
-      const r = st.q[k], x = L.qx + k*L.qs;
-      if(!r){ ctx.fillStyle = c.panel; F.circle(ctx, x, L.qy, L.qr*.45); ctx.fill(); continue; }
-      const left = 1 - r.age/TTL;
-      drop1(x, L.qy, L.qr, left, left > .5 ? BLUE : left > .25 ? c.rise : CORAL, c.panel, t, k*1.7);
-      if(k === 0){ ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; F.circle(ctx, x, L.qy, L.qr + 4); ctx.stroke(); text('Next', x, L.qy + L.qr + 18, 12, c.ink, true, 'center'); }
+    // the next request sits in the middle, with the others lined up behind it
+    const tone = left => left > .5 ? BLUE : left > .25 ? c.rise : CORAL, low = L.ny + L.nr + 5, path = (i, u, end, y0) => { const v = 1 - u, x1 = midX(i); return [v*v*L.nx + 2*v*u*x1 + u*u*x1, v*v*y0 + 2*v*u*low + u*u*end]; };
+    text(tall ? `Waiting ${st.q.length}/${QMAX}` : `Waiting ${st.q.length} of ${QMAX}`, L.m, tall ? L.wy + 4 : L.ny + 4, 12, st.q.length > QMAX - 3 ? c.red : c.muted, st.q.length > QMAX - 3);
+    st.svcs.forEach((s, i) => { // faint routes from the next request to each service
+      ctx.strokeStyle = c.soft; ctx.lineWidth = 2; ctx.setLineDash(s.down > 0 ? [3,7] : []);
+      ctx.beginPath(); for(let k = 0; k <= 20; k++) ctx.lineTo(...path(i, k/20, L.ty - L.head + 2, low)); ctx.stroke(); ctx.setLineDash([]);
+    });
+    for(let k = 1; k < QMAX; k++){
+      const r = st.q[k], x = L.wx + (k-1)*L.ws;
+      if(!r){ ctx.fillStyle = c.panel; F.circle(ctx, x, L.wy, 3); ctx.fill(); continue; }
+      const left = 1 - r.age/TTL; drop1(x, L.wy, L.wr, left, tone(left), c.panel, t, k*1.7);
     }
-    // tanks: the water is the work still waiting, four requests to the brim
-    const labels = []; // drawn after the splashes, so water never covers them
+    ctx.fillStyle = c.paper; F.circle(ctx, L.nx, L.ny, L.nr + 6); ctx.fill();
+    ctx.strokeStyle = st.q.length ? c.ink : c.soft; ctx.lineWidth = 2; F.circle(ctx, L.nx, L.ny, L.nr + 5); ctx.stroke();
+    if(st.q.length){ const left = 1 - st.q[0].age/TTL; drop1(L.nx, L.ny, L.nr, left, tone(left), c.panel, t, 0); }
+    text('Next', L.nx - L.nr - 14, L.ny + 4, 13, st.q.length ? c.ink : c.muted, true, 'right');
+    // services: four spaces each. A request fills one space, and the bottom one drains while it is worked on
+    const labels = [], lids = []; // drawn after the splashes, so water never covers them
     st.svcs.forEach((s, i) => {
-      const label = (...a) => labels.push(a);
-      const b = L.box(i), k = look[i], down = s.down > 0, n = s.q + s.inflight, x = b.x, w = b.w, top = surface(i), end = L.ty + L.th;
-      label(`${i+1}  ${s.name}`.replace('  ', tall ? ' ' : '  '), x + 2, L.ty - (tall ? 26 : 10), tall ? 12 : 13, c.ink, true);
-      if(tall) label(`${s.ms} ms`, x + 2, L.ty - 10, 12, c.muted); else label(`${s.ms} ms each`, x + w - 2, L.ty - 10, 12, c.muted, false, 'right');
-      ctx.save(); rrect(x, L.ty, w, L.th, tall ? 20 : 28); ctx.fillStyle = c.panel; ctx.fill(); ctx.clip();
-      ctx.fillStyle = c.soft; for(let q = 1; q <= CAP; q++) ctx.fillRect(x, end - q/CAP*L.th*.9, w, 1.5); // one line per request
-      for(const [lift, a, sp] of [[9, .4, 1.4], [0, 1, 1.9]]){
-        if(k.level < .004 && !k.slosh) break;
-        ctx.beginPath(); ctx.moveTo(x, end);
-        for(let p = 0; p <= 36; p++){ const u = p/36, amp = reduced ? 0 : Math.min(1, k.level*6); ctx.lineTo(x + u*w, top - lift*Math.min(1, k.level*6) + amp*(Math.sin(u*8 + t*sp + i)*(2 + k.slosh*6) + Math.sin(u*17 - t*3.1)*k.slosh*4)); }
-        ctx.lineTo(x + w, end); ctx.closePath(); ctx.fillStyle = F.rgb(F.blend(F.BLUE, F.CORAL, k.warm), a); ctx.fill();
+      const label = (...a) => labels.push(a), b = L.box(i), k = look[i], down = s.down > 0, full = s.q + s.inflight >= CAP, x = b.x, w = b.w, sh = slotH(), rad = Math.min(16, sh/2);
+      const water = F.rgb(F.blend(F.BLUE, F.CORAL, k.warm)), state = full && !down ? ['Full', c.red, true] : [tall ? `${s.ms} ms` : `${s.ms} ms each`, c.muted, false];
+      label(`${i+1} ${s.name}`, x + 2, L.ty - (tall ? 26 : 10), tall ? 12 : 13, c.ink, true);
+      if(tall) label(state[0], x + 2, L.ty - 10, 12, state[1], state[2]); else label(state[0], x + w - 2, L.ty - 10, 12, state[1], state[2], 'right');
+      ctx.fillStyle = k.warm > .5 ? c.coralSoft : c.panel; rrect(x, L.ty, w, L.th, 22); ctx.fill();
+      for(let q = 0; q < CAP; q++){ ctx.fillStyle = c.paper; ctx.globalAlpha = .75; rrect(x + PAD, slotY(q), w - PAD*2, sh, rad); ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.save(); rrect(x, L.ty, w, L.th, 22); ctx.clip();
+      for(let q = 0; q < s.q; q++){
+        const y = slotY(q) - k.shift*(sh + PAD), left = q === 0 ? 1 - s.prog : 1, squash = q === s.q - 1 ? k.land : 0, top = y + sh*(1 - left), amp = reduced || left > .97 ? 0 : 2.2;
+        ctx.save(); rrect(x + PAD - squash*3, y + squash*4, w - PAD*2 + squash*6, sh - squash*4, rad); ctx.clip(); ctx.fillStyle = water;
+        ctx.beginPath(); ctx.moveTo(x, y + sh + 6); for(let p = 0; p <= 24; p++) ctx.lineTo(x + p/24*w, top + Math.sin(p*.7 + t*5 + i)*amp); ctx.lineTo(x + w, y + sh + 6); ctx.closePath(); ctx.fill(); ctx.restore();
       }
       ctx.restore();
-      if(down){
-        pill(x + 6, L.ty - 5, w - 12, 12, s.flash > 0 ? c.red : c.ink); // the lid slams shut
-        label('Breaker open', x + w/2, end - 34, tall ? 12 : 13, c.ink, true, 'center'); label(`${(s.down/1000).toFixed(1)}s`, x + w/2, end - 16, 12, c.ink, false, 'center');
-      } else label(`${n} of ${CAP}`, x + w/2, end - 16, 12, c.ink, n >= CAP, 'center');
-    });
-    // requests on their way: a splash of water that arcs from the gateway into its tank
-    st.pk.forEach(p => {
-      const x1 = midX(p.i), y1 = surface(p.i);
-      for(let k = 0; k < 6; k++){
-        const u = p.t - k*.05; if(u < 0) break;
-        const v = 1 - u, x = v*v*L.qx + 2*v*u*x1 + u*u*x1, y = v*v*L.qy + 2*v*u*(L.qy - 6) + u*u*y1;
-        ctx.fillStyle = BLUE; F.circle(ctx, x, y, (tall ? 7 : 9)*(1 - k*.13)); ctx.fill();
+      if(down){ // the lid slams shut
+        lids.push([x - 2, L.ty - 4, w + 4, 28, s.flash > 0 ? c.red : c.ink]);
+        label(tall ? `Breaker ${(s.down/1000).toFixed(1)}s` : `Breaker open ${(s.down/1000).toFixed(1)}s`, x + w/2, L.ty + 14, 12, c.paper, true, 'center');
       }
     });
+    // requests on their way
+    st.pk.forEach(p => {
+      for(let k = 5; k >= 0; k--){ const u = p.t - k*.045; if(u < 0) continue; const [x, y] = path(p.i, u, landing(p.i), L.ny); ctx.fillStyle = BLUE; F.circle(ctx, x, y, (tall ? 9 : 12)*(1 - k*.14)); ctx.fill(); }
+    });
     spray.forEach(p => { ctx.fillStyle = BLUE; F.circle(ctx, p.x, p.y, p.r); ctx.fill(); });
-    labels.forEach(a => text(...a));
+    lids.forEach(a => pill(...a)); labels.forEach(a => text(...a));
     // footer
     text(`T+${Math.floor(t)}s`, L.m, L.fy, 12, c.muted);
     if(st.spike > 0 && st.phase === 'run') text('Traffic spike', L.m + 60, L.fy, 12, c.red, true);
@@ -168,7 +171,7 @@ const TR = (() => {
       if(st.phase === 'over'){
         const tip = st.served >= 120 ? ['That would hold up at','27k requests a minute.'] : st.served >= 60 ? ['Solid. Watch the slow','service during spikes.'] : ['Tip: keep Recs light.','It is the slowest service.'];
         lines = [`Served ${st.served} requests`, `in ${Math.floor(st.t/1000)} seconds.`, ...tip];
-      } else lines = ['Send each request to a service','before it times out.','Full service = breaker opens.','10 drops = game over.'];
+      } else lines = ['Press 1, 2 or 3, or tap a service,','to send it the next request.','Each holds 4. A 5th trips its breaker.','Lose 10 requests and it’s over.'];
       ctx.font = `13px ${mono}`; ctx.fillStyle = c.muted;
       lines.forEach((t, k) => ctx.fillText(t, W/2, by + 78 + k*19));
       pill(W/2 - 90, by + bh - 56, 180, 40, c.ink);

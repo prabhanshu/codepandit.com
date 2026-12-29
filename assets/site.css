@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .water{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 
 /* Traffic Router */
-#tr-canvas{display:block;border-radius:12px;width:100%;height:auto;aspect-ratio:720/396;touch-action:manipulation;cursor:pointer}
+#tr-canvas{display:block;border-radius:12px;width:100%;height:auto;aspect-ratio:720/408;touch-action:manipulation;cursor:pointer}
 
 /* Squash Prod Bugs */
 .bugs-pool{position:relative;margin:0 -12px;padding:16px 12px 14px} /* room for drops to wobble past the grid */
