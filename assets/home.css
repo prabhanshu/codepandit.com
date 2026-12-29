@@ -21,32 +21,47 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .reply a{font-weight:600;display:inline-block;padding:6px 0}
 .times{display:flex;justify-content:space-between;font-size:16px}
 
-.night{position:relative;overflow:hidden;background:var(--term-bg);color:var(--term-fg);padding:clamp(80px,10vw,150px) var(--gutter) 56px;min-height:760px;display:flex;flex-direction:column}
-.night>*:not(canvas){position:relative;z-index:1}
-.night .lead{font-size:20px;max-width:46ch;margin-top:20px}
-.night .say{margin-top:auto;padding-top:120px;font-size:clamp(22px,2.6vw,34px);line-height:1.3;letter-spacing:-.015em;max-width:28em;min-height:calc(120px + 5.4em)}
-.moves{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 34px}
-.moves .pill{background:var(--term-fg)}
-.moves .pill[aria-pressed="true"]{background:var(--coral-pale);color:var(--ink)}
+/* Each game is a vessel of water, shaped for what happens inside it: a wide sea, a row of tanks, a tall column of drops. */
+.games{background:var(--paper);padding:clamp(20px,2.6vw,40px) var(--gutter);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(12px,1.4vw,20px)}
+.vessel{position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:28px;padding:clamp(20px,2.2vw,32px)}
+.vessel>*:not(canvas,.tanks){position:relative;z-index:1}
+.vessel h2{font-size:clamp(26px,2.7vw,42px);line-height:1.05;letter-spacing:-.03em}
+.vessel p{font-size:17px;line-height:1.45;max-width:56ch}
+.vessel .pill{min-height:46px;padding:8px 20px;font-size:17px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.head .play{flex:none}
 
-.router{background:var(--paper);padding:clamp(80px,10vw,150px) var(--gutter) clamp(56px,7vw,100px)}
-.head{display:flex;flex-wrap:wrap;gap:20px 72px;align-items:flex-end}
-.head h2{flex:1 1 440px}
-.head div{flex:1 1 320px;max-width:46ch}
-.head .play{margin-top:20px}
-.tanks{position:relative;height:clamp(300px,42vw,520px);margin-top:36px;touch-action:manipulation}
-.valves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,28px);margin-top:14px}
-.valves .pill{justify-content:center;text-align:center;background:var(--paper-2);padding:12px 10px;font-size:clamp(16px,1.6vw,19px)}
-.valves .pill[aria-pressed="true"]{background:var(--ink)}
+.sea{background:var(--term-bg);color:var(--term-fg);min-height:340px}
+.sea .play{background:var(--coral-pale);color:var(--ink)}
+.sea .play:hover{background:var(--coral-soft)}
+.sea .say{margin-top:auto;padding-top:28px;font-size:clamp(19px,1.7vw,23px);line-height:1.3;min-height:calc(28px + 2.6em)}
+.moves{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.moves .pill{background:var(--term-fg);padding:8px 16px;font-size:16px}
+.moves .pill[aria-pressed="true"]{background:var(--ink);color:#fff}
 
-.bugs{position:relative;overflow:hidden;background:var(--mint);min-height:min(820px,110vh);padding:clamp(72px,9vw,130px) var(--gutter);display:flex;flex-direction:column;justify-content:space-between;touch-action:manipulation}
-.bugs>*:not(canvas){position:relative;z-index:1;pointer-events:none}
+.router{grid-column:1;background:var(--paper-2)}
+.tanks{position:relative;flex:1 0 220px;margin-top:8px;touch-action:manipulation}
+.valves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,16px);margin-top:12px}
+.valves .pill{justify-content:center;text-align:center;padding:8px 6px;font-size:16px}
+
+.bugs{grid-area:1/2/span 2;background:var(--mint);justify-content:space-between;touch-action:manipulation}
+.bugs>*:not(canvas){pointer-events:none}
 .bugs a{pointer-events:auto}
-.bugs p{max-width:34ch;margin-top:18px;font-size:20px}
-.bugs .tally{font-weight:600;margin-top:380px}
+.bugs .tally{font-weight:600}
 
 .next{background:var(--paper-2);padding:clamp(72px,9vw,130px) var(--gutter)}
 .next p{margin-top:28px;font-size:clamp(22px,2.7vw,38px);line-height:1.38;letter-spacing:-.018em;max-width:30em}
 .next strong{font-weight:600}
 
 @media (max-width:960px){.question{padding-top:148px}.gap{flex-basis:150px}.reply{min-height:200px}}
+@media (max-width:960px){
+  .games{grid-template-columns:minmax(0,1fr)}
+  .bugs{grid-area:auto;min-height:540px}
+  .vessel h2{font-size:34px}
+}
+@media (max-width:560px){
+  .vessel{border-radius:24px}
+  .vessel h2{font-size:27px}
+  .valves .pill{padding:8px 2px;font-size:15px}
+  .sea .say{min-height:calc(28px + 5.2em)}
+}

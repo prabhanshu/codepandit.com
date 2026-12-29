@@ -101,7 +101,7 @@
 
   /* 2. Incident Terminal: the sea level is the error rate, and each first move changes it. */
   {
-    const host = $("#games"), water = new Water(); let level = .3, back = 0;
+    const host = $("#sea"), water = new Water(); let level = .3, back = 0;
     const MOVES = {
       dash: [.3, "The slowest call is to the recommendations service: 8.7 seconds on average. Now you know where to look."],
       restart: [.1, "Latency drops for about 90 seconds, then climbs right back. Whatever this is, it isn’t inside our pods."],
@@ -139,7 +139,7 @@
         if (k.level >= CAP) { k.level = CAP; k.shut = 2.6; k.slosh = 1.6; }
         const hot = k.shut > 0 ? 1 : smooth(.62, .95, k.level / CAP); k.warm += (hot - k.warm) * (still.matches ? 1 : 1 - Math.exp(-dt * 6));
         const x = i * (tw + gap), r = Math.min(34, tw * .16), base = top + th - k.level / CAP * th * .94;
-        g.save(); g.beginPath(); g.roundRect(x, top, tw, th, r); g.fillStyle = "#DCE8F1"; g.fill(); g.clip();
+        g.save(); g.beginPath(); g.roundRect(x, top, tw, th, r); g.fillStyle = "#F6F9FA"; g.fill(); g.clip();
         for (const [lift, a, sp] of [[13, .4, 1.4], [0, 1, 1.9]]) {
           g.beginPath(); g.moveTo(x, h);
           for (let p = 0; p <= 40; p++) { const u = p / 40; g.lineTo(x + u * tw, base - lift + Math.sin(u * 8 + t * sp + i) * (3 + k.slosh * 7) + Math.sin(u * 17 - t * 3.1) * k.slosh * 5); }
@@ -166,13 +166,14 @@
   {
     const host = $("#bugs"), tally = $("#tally"), drops = [], spray = []; let popped = 0, wait = .4, size = 0;
     const HEALTHY = [159, 203, 191], lay = (w, h) => {
-      size = w; drops.length = 0; const wide = w > 820, n = wide ? 15 : 10, R = clamp(w * .047, 34, 74);
-      const x0 = wide ? w * .54 : 0, y0 = wide ? 0 : h * .5, W = w - x0, H = h - y0 - (wide ? 0 : 120), cols = wide ? 4 : 3, rows = Math.ceil(n / cols);
-      for (let i = 0; i < n; i++) drops.push({ x: x0 + ((i % cols) + .5 + (Math.floor(i / cols) % 2 ? .16 : -.12)) / cols * W, y: y0 + (Math.floor(i / cols) + .5) / rows * H, r: R * (.72 + (i * 37 % 10) * .05), grow: 1, bug: [2, 7, 8].includes(i) ? 1 : 0, heat: 0, jolt: 0, seed: i * 1.7 });
+      size = w + h * 1e5; drops.length = 0;
+      // fill the space between the intro and the tally, with bigger drops when there is more room
+      const y0 = host.querySelector(".intro").offsetHeight + 44, H = h - y0 - 64, n = H > 400 ? 12 : 9, cols = 3, rows = n / cols, R = clamp(Math.min(Math.sqrt(w * H / n) * .33, H / rows * .38), 24, 64);
+      for (let i = 0; i < n; i++) drops.push({ x: ((i % cols) + .5 + (Math.floor(i / cols) % 2 ? .1 : -.08)) / cols * w, y: y0 + (Math.floor(i / cols) + .5) / rows * H, r: R * (.72 + (i * 37 % 10) * .05), grow: 1, bug: [2, 7, 8].includes(i) ? 1 : 0, heat: 0, jolt: 0, seed: i * 1.7 });
     };
     const pointer = { x: -999, y: -999 };
     const refresh = animate(host.firstElementChild, (g, w, h, dt, t) => {
-      if (size !== w) lay(w, h);
+      if (size !== w + h * 1e5) lay(w, h);
       if ((wait -= dt) < 0) { wait = .9 + Math.random(); const ok = drops.filter(d => !d.bug && d.grow > .95); if (ok.length && drops.filter(d => d.bug).length < 5) ok[Math.random() * ok.length | 0].bug = 1; }
       for (const d of drops) {
         d.grow += (1 - d.grow) * (1 - Math.exp(-dt * 2.4)); d.heat += (d.bug - d.heat) * (still.matches ? 1 : 1 - Math.exp(-dt * 5)); d.jolt *= Math.exp(-dt * 2.6);

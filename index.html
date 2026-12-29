@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=2">
-<link rel="stylesheet" href="/assets/home.css?v=2">
+<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/home.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -45,39 +45,38 @@
   </div>
 </section>
 
-<section class="night" id="games" aria-labelledby="it">
-  <canvas aria-hidden="true"></canvas>
-  <h2 id="it">Incident Terminal</h2>
-  <p class="lead">It’s launch night and you’re on call. The water is your error rate. What do you do first?</p>
-  <p class="say" id="say" aria-live="polite">Error rate 18% and climbing.</p>
-  <div class="moves" role="group" aria-label="First move">
-    <button class="pill" type="button" data-move="dash" aria-pressed="false">Open the dashboards</button>
-    <button class="pill" type="button" data-move="restart" aria-pressed="false">Restart every app pod</button>
-    <button class="pill" type="button" data-move="wait" aria-pressed="false">Post in #incident and wait</button>
-  </div>
-  <p><a class="pill play" href="/games/incident-terminal/">Play Incident Terminal</a></p>
-</section>
+<section class="games" id="games" aria-label="Games">
+  <article class="vessel sea" id="sea" aria-labelledby="it">
+    <canvas aria-hidden="true"></canvas>
+    <div class="head"><h2 id="it">Incident Terminal</h2><a class="pill play" href="/games/incident-terminal/" aria-label="Play Incident Terminal">Play</a></div>
+    <p>It’s launch night and you’re on call. The water is your error rate. What do you do first?</p>
+    <p class="say" id="say" aria-live="polite">Error rate 18% and climbing.</p>
+    <div class="moves" role="group" aria-label="First move">
+      <button class="pill" type="button" data-move="dash" aria-pressed="false">Open the dashboards</button>
+      <button class="pill" type="button" data-move="restart" aria-pressed="false">Restart every app pod</button>
+      <button class="pill" type="button" data-move="wait" aria-pressed="false">Post in #incident and wait</button>
+    </div>
+  </article>
 
-<section class="router" aria-labelledby="tr">
-  <div class="head">
-    <h2 id="tr">Traffic Router</h2>
-    <div><p>Send each request to a service before it times out. Fill one to the top and its circuit breaker opens. Try steering the flow.</p>
-    <a class="pill play" href="/games/traffic-router/">Play Traffic Router</a></div>
-  </div>
-  <div class="tanks" id="tanks"><canvas role="img" aria-label="Three tanks filling and draining at different speeds, one for each service"></canvas></div>
-  <div class="valves" role="group" aria-label="Send traffic to">
-    <button class="pill" type="button" aria-pressed="false">Rails API</button>
-    <button class="pill" type="button" aria-pressed="false">Search</button>
-    <button class="pill" type="button" aria-pressed="false">Recs (slow)</button>
-  </div>
-</section>
+  <article class="vessel router" aria-labelledby="tr">
+    <div class="head"><h2 id="tr">Traffic Router</h2><a class="pill play" href="/games/traffic-router/" aria-label="Play Traffic Router">Play</a></div>
+    <p>Send each request to a service before it times out. Fill one to the top and its circuit breaker opens. Try steering the flow.</p>
+    <div class="tanks" id="tanks"><canvas role="img" aria-label="Three tanks filling and draining at different speeds, one for each service"></canvas></div>
+    <div class="valves" role="group" aria-label="Send traffic to">
+      <button class="pill" type="button" aria-pressed="false">Rails API</button>
+      <button class="pill" type="button" aria-pressed="false">Search</button>
+      <button class="pill" type="button" aria-pressed="false">Recs (slow)</button>
+    </div>
+  </article>
 
-<section class="bugs" id="bugs" aria-labelledby="sb">
-  <canvas aria-hidden="true"></canvas>
-  <div><h2 id="sb">Squash Prod Bugs</h2>
-  <p>A 40-second shift. Pop the bugs before they page someone, and leave the healthy deploys alone.</p>
-  <p><a class="pill play" href="/games/squash-bugs/">Play Squash Prod Bugs</a></p></div>
-  <p class="tally" id="tally">Go on, pop the orange ones.</p>
+  <article class="vessel bugs" id="bugs" aria-labelledby="sb">
+    <canvas aria-hidden="true"></canvas>
+    <div class="intro">
+      <div class="head"><h2 id="sb">Squash Prod Bugs</h2><a class="pill play" href="/games/squash-bugs/" aria-label="Play Squash Prod Bugs">Play</a></div>
+      <p>A 40-second shift. Pop the bugs before they page someone, and leave the healthy deploys alone.</p>
+    </div>
+    <p class="tally" id="tally" aria-live="polite">Go on, pop the orange ones.</p>
+  </article>
 </section>
 
 <section class="next">
@@ -87,7 +86,7 @@
 </main>
 <footer class="foot"><span>codepandit.com</span><a href="https://prabhanshu.me">Prabhanshu Pandit</a></footer>
 
-<script src="/assets/home.js?v=2"></script>
+<script src="/assets/home.js?v=3"></script>
 <script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
