@@ -59,8 +59,7 @@ svg{display:block;width:100%;height:auto}
 .terminal .alert{color:var(--term-red)}
 .pair{display:flex;flex-wrap:wrap;gap:64px clamp(40px,7vw,112px);padding-top:clamp(64px,8vw,120px)}
 .pair h2{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:26px 0 10px}
-.pair p{max-width:46ch;margin-bottom:12px}
-.pair a{display:inline-block;padding:8px 0;font-weight:600}
+.pair p{max-width:46ch;margin-bottom:24px}
 .router{flex:1.5 1 min(100%,420px);min-width:0}
 .bugs{flex:1 1 min(100%,280px);min-width:0;align-self:flex-end}
 .bugs svg{max-width:420px}
