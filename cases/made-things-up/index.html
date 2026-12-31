@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The model that made things up · codepandit</title>
+<meta name="description" content="A support bot invented a refund rule. Run a tiny language model in your browser, change its temperature and catch it making things up the same way.">
+<link rel="canonical" href="https://codepandit.com/cases/made-things-up/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="codepandit">
+<meta property="og:title" content="The model that made things up · codepandit">
+<meta property="og:description" content="A support bot invented a refund rule. Run a tiny language model in your browser, change its temperature and catch it making things up the same way.">
+<meta property="og:url" content="https://codepandit.com/cases/made-things-up/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1' y='1' width='20' height='20' fill='%23F2F6FA' stroke='%231F5FA8' stroke-width='1.5'/%3E%3Cpath d='M6 8 L9 11 L6 14 M11 14 H16' fill='none' stroke='%231F5FA8' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/cases.css?v=8">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="/">codepandit</a>
+  <a href="/#cases">Cases</a>
+  <a href="/#games">Games</a>
+</header>
+
+<main class="game-page case">
+<div class="wrap">
+<p class="crumb"><a href="/#cases">All cases</a></p>
+
+<h1>The model that made things up</h1>
+<p class="lede">A support bot told a customer about a refund rule that doesn’t exist. Nobody wrote that sentence. It came from how every language model writes: it scores every word it knows, picks one, adds it and starts again. Fuller tanks are likelier words. Tap one to choose it yourself.</p>
+<p class="text" id="n-text" aria-live="polite"></p>
+  <p id="n-note" style="min-height:3em;font-weight:600"></p>
+  <div class="tk" id="n-tk"></div>
+  <div class="row" style="margin-top:18px"><button class="btn go" id="n-one">Pick next word</button><button class="btn" id="n-all">Finish the sentence</button><button class="btn" id="n-reset">Start over</button></div>
+  <div class="knobs"><div><label for="n-t">Temperature <span id="n-tv"></span></label><input id="n-t" type="range" min="0" max="2" step="0.1" value="0.8"><p>Low sharpens the favourite. High levels the tanks out.</p></div><div><label for="n-p">Top-p <span id="n-pv"></span></label><input id="n-p" type="range" min="0.1" max="1" step="0.05" value="1"><p>Keeps the likeliest words up to this total and drops the rest.</p></div></div>
+<section class="game">
+<h2>Three things to try</h2><ul class="goals" id="n-goals"></ul>
+  <div class="exp">
+    <div><h3>What temperature does</h3><p>Each probability is raised to the power 1/temperature, then all are rescaled to add up to 100%. At 0 the top word always wins, so the same prompt gives the same sentence.</p></div>
+    <div><h3>Why models make things up</h3><p>Every step only asks which word fits next. Nothing checks whether the finished sentence is true. A smooth sentence that was never in the training text comes from the same process as a correct one.</p></div>
+    <div><h3>What is real here</h3><p>The probabilities are counted live from the training sentences below, using the last two words as context. The sampling step works as it does in a full-size model.</p></div>
+    <div><h3>What a full model adds</h3><p>It works on word pieces called tokens, reads the whole prompt at once using attention, and gets its scores from a neural network with billions of learned weights.</p></div>
+  </div>
+  <div class="res" style="background:var(--paper-2);margin-top:28px;max-width:78ch"><p><b>Say it in an interview:</b> A language model predicts one token at a time from probabilities, so fluent output isn’t evidence of truth. For facts, I give it retrieved documents, have it cite them, and check the answer before it reaches a customer.</p></div>
+  <details><summary>Read the training text</summary><ul id="n-corpus"></ul></details>
+</section>
+</div>
+</main>
+
+<footer class="foot"><span>codepandit.com</span></footer>
+
+<script src="/assets/next-word.js?v=8"></script>
+<script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

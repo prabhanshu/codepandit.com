@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>codepandit: games about running production</title>
-<meta name="description" content="Short browser games and quizzes about keeping production running, each from a real backend problem.">
+<title>codepandit: playable production incidents for backend engineers</title>
+<meta name="description" content="Short playable cases about keeping production running. Something breaks, you choose the fix, and you see what it costs. Each one is a real kind of backend problem.">
 <link rel="canonical" href="https://codepandit.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="codepandit">
-<meta property="og:title" content="codepandit: games about running production">
-<meta property="og:description" content="Short browser games and quizzes about keeping production running, each from a real backend problem.">
+<meta property="og:title" content="codepandit: playable production incidents for backend engineers">
+<meta property="og:description" content="Short playable cases about keeping production running. Something breaks, you choose the fix, and you see what it costs. Each one is a real kind of backend problem.">
 <meta property="og:url" content="https://codepandit.com/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1' y='1' width='20' height='20' fill='%23F2F6FA' stroke='%231F5FA8' stroke-width='1.5'/%3E%3Cpath d='M6 8 L9 11 L6 14 M11 14 H16' fill='none' stroke='%231F5FA8' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=7">
-<link rel="stylesheet" href="/assets/home.css?v=7">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/home.css?v=8">
 </head>
 <body>
 <header class="top">
   <a class="home" href="/">codepandit</a>
+  <a href="#cases">Cases</a>
   <a href="#games">Games</a>
-  <a href="https://prabhanshu.me">Who made this</a>
 </header>
 
 <main>
@@ -45,10 +45,80 @@
   </div>
 </section>
 
-<section class="games" id="games" aria-label="Games">
+<section class="how" aria-labelledby="how">
+  <h2 id="how">Learn the judgment, not the diagram</h2>
+  <p>codepandit teaches the decisions senior engineers make, one case at a time.</p>
+  <ol>
+    <li><b>Something breaks</b>A short story with round, made-up numbers.</li>
+    <li><b>You choose the fix</b>Wrong fixes run too, and each one costs money, customers or time.</li>
+    <li><b>The pandit explains</b>The principle behind the fix, and its cost.</li>
+    <li><b>You can say it</b>The answer in words that work in an interview.</li>
+  </ol>
+</section>
+
+<section class="kases" id="cases" aria-label="Cases">
+  <article class="kase k1" aria-labelledby="mn">
+    <h2 id="mn">Migration Night</h2>
+    <p>It’s 11 pm, the orders table has 400 million rows, and it needs one new column. Five ways a routine Rails migration takes checkout down.</p>
+    <a class="pill play" href="/cases/migration-night/" aria-label="Play Migration Night">Play the case</a>
+  </article>
+  <article class="kase k2" aria-labelledby="vl">
+    <h2 id="vl">The viral link</h2>
+    <p>You run a URL shortener, and a celebrity is about to share one of your links. Five things break, and you choose each fix.</p>
+    <a class="pill play" href="/cases/viral-link/" aria-label="Play The viral link">Play the case</a>
+  </article>
+  <article class="kase k3" aria-labelledby="mu">
+    <h2 id="mu">The model that made things up</h2>
+    <p>A support bot told a customer something nobody wrote. Run a tiny language model and catch it doing the same.</p>
+    <a class="pill play" href="/cases/made-things-up/" aria-label="Play The model that made things up">Play the case</a>
+  </article>
+</section>
+
+<section class="shelf" aria-labelledby="all">
+  <h2 id="all">All cases</h2>
+  <p>Linked cases work today. The rest are planned.</p>
+  <div class="cols">
+    <div>
+    <h3>Run it</h3>
+    <ul>
+      <li><b><a href="/cases/migration-night/">Migration Night</a></b>One new column on 400 million rows</li>
+      <li><b>The key that expired</b>2,000 requests miss the cache at once</li>
+    </ul>
+    </div>
+    <div>
+    <h3>Design it</h3>
+    <ul>
+      <li><b><a href="/cases/viral-link/">The viral link</a></b>A URL shortener, and five ways it breaks</li>
+      <li><b>The bot that got through</b>A rate limiter that spares real customers</li>
+      <li><b>The post from 30 million followers</b>A news feed that has to fan out</li>
+      <li><b>The message to a dead phone</b>Chat delivery when someone is offline</li>
+      <li><b>The last ticket</b>Two people buy it at the same moment</li>
+    </ul>
+    </div>
+    <div>
+    <h3>AI in production</h3>
+    <ul>
+      <li><b><a href="/cases/made-things-up/">The model that made things up</a></b>How an LLM picks each word</li>
+      <li><b>The bill that tripled</b>Why the estimate missed the invoice</li>
+      <li><b>The answer from the wrong page</b>RAG fetches a near miss</li>
+      <li><b>The agent that kept looping</b>A tool loop with no way out</li>
+      <li><b>The prompt that fell out</b>A full context window drops the start</li>
+    </ul>
+    </div>
+  </div>
+</section>
+
+<section class="pandit" aria-labelledby="who">
+  <h2 id="who">Who is the pandit?</h2>
+  <p>The pandit is the senior engineer you’d ask if one sat next to you. Every case is a common problem from across the industry, played out so you can see what each fix costs.</p>
+</section>
+
+<section class="games" id="games" aria-labelledby="gh">
+  <h2 id="gh">Games</h2>
+
   <article class="vessel sea" id="sea" aria-labelledby="it">
     <canvas aria-hidden="true"></canvas>
-    <div class="head"><h2 id="it">Incident Terminal</h2><a class="pill play" href="/games/incident-terminal/" aria-label="Play Incident Terminal">Play</a></div>
+    <div class="head"><h3 id="it">Incident Terminal</h3><a class="pill play" href="/games/incident-terminal/" aria-label="Play Incident Terminal">Play</a></div>
     <p>It’s launch night and you’re on call. The water is your error rate. What do you do first?</p>
     <p class="say" id="say" aria-live="polite">Error rate 18% and climbing.</p>
     <div class="moves" role="group" aria-label="First move">
@@ -59,7 +129,7 @@
   </article>
 
   <article class="vessel router" aria-labelledby="tr">
-    <div class="head"><h2 id="tr">Traffic Router</h2><a class="pill play" href="/games/traffic-router/" aria-label="Play Traffic Router">Play</a></div>
+    <div class="head"><h3 id="tr">Traffic Router</h3><a class="pill play" href="/games/traffic-router/" aria-label="Play Traffic Router">Play</a></div>
     <p>Send each request to a service before it times out. Fill one to the top and its circuit breaker opens. Try steering the flow.</p>
     <div class="tanks" id="tanks"><canvas role="img" aria-label="Three tanks filling and draining at different speeds, one for each service"></canvas></div>
     <div class="valves" role="group" aria-label="Send traffic to">
@@ -72,7 +142,7 @@
   <article class="vessel bugs" id="bugs" aria-labelledby="sb">
     <canvas aria-hidden="true"></canvas>
     <div class="intro">
-      <div class="head"><h2 id="sb">Squash Prod Bugs</h2><a class="pill play" href="/games/squash-bugs/" aria-label="Play Squash Prod Bugs">Play</a></div>
+      <div class="head"><h3 id="sb">Squash Prod Bugs</h3><a class="pill play" href="/games/squash-bugs/" aria-label="Play Squash Prod Bugs">Play</a></div>
       <p>A 40-second shift. Pop the bugs before they page someone, and leave the healthy deploys alone.</p>
     </div>
     <p class="tally" id="tally" aria-live="polite">Go on, pop the orange ones.</p>
@@ -80,7 +150,7 @@
 
   <article class="vessel queue" aria-labelledby="qk">
     <div>
-      <div class="head"><h2 id="qk">Queue Keeper</h2><a class="pill play" href="/games/queue-keeper/" aria-label="Play Queue Keeper">Play</a></div>
+      <div class="head"><h3 id="qk">Queue Keeper</h3><a class="pill play" href="/games/queue-keeper/" aria-label="Play Queue Keeper">Play</a></div>
       <p>One huge customer just flooded the job queue. Keep everyone else moving for 90 seconds.</p>
       <p class="why" id="why" aria-live="polite">Everyone shares one queue, so small jobs wait behind Giant’s.</p>
       <div class="moves" role="group" aria-label="How to run the queue">
@@ -92,7 +162,7 @@
   </article>
 
   <article class="vessel index" aria-labelledby="wi">
-    <div class="head"><h2 id="wi">Which Index?</h2><a class="pill play" href="/games/which-index/" aria-label="Play Which Index?">Play</a></div>
+    <div class="head"><h3 id="wi">Which Index?</h3><a class="pill play" href="/games/which-index/" aria-label="Play Which Index?">Play</a></div>
     <p>Eight slow queries. Pick the index that reads the least. To find one customer’s orders, which would you add?</p>
     <div class="table" id="table"><canvas role="img" aria-label="A tank showing how much of the orders table is read"></canvas></div>
     <p class="read" id="read" aria-live="polite">Reads all 12,628 pages of the table.</p>
@@ -103,16 +173,11 @@
     </div>
   </article>
 </section>
-
-<section class="next">
-  <h2>Coming next</h2>
-  <p><strong>Migration Night</strong>, where the move to a new schema crashes halfway.</p>
-</section>
 </main>
-<footer class="foot"><span>codepandit.com</span><a href="https://prabhanshu.me">Prabhanshu Pandit</a></footer>
+<footer class="foot"><span>codepandit.com</span></footer>
 
-<script src="/assets/water.js?v=7"></script>
-<script src="/assets/home.js?v=7"></script>
+<script src="/assets/water.js?v=8"></script>
+<script src="/assets/home.js?v=8"></script>
 <script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

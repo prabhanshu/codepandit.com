@@ -91,7 +91,7 @@ const TM = (() => {
     else if(kind === 'ok') verdict = 'Mitigated, but without a postmortem it will happen again.';
     else verdict = 'Stable, at the cost of the launch. There was a way to keep the feature up.';
     line(kind === 'partial' ? 'alert' : 'good', verdict);
-    line('sys', 'Based on a real launch. The full story is the first case study at prabhanshu.me.');
+    line('sys', 'Based on a real launch.');
     line('sys', 'Type "restart" to run it again.');
   }
   function reset(){
@@ -105,11 +105,10 @@ const TM = (() => {
     if(!v) return;
     if(/^\d+$/.test(v)){ if(node && node.end){ line('you','> '+v); line('sys','The incident is closed. Type "restart" to play again.'); return; } choose(+v - 1); return; }
     line('you', '> ' + v);
-    if(v === 'help') line('sys', 'Commands: 1/2/3 choose an option · status · restart · clear · whoami');
+    if(v === 'help') line('sys', 'Commands: 1/2/3 choose an option · status · restart · clear');
     else if(v === 'restart') reset();
     else if(v === 'clear'){ out.innerHTML = ''; if(node && !node.end) show(Object.keys(N).find(k => N[k] === node)); }
     else if(v === 'status') line('', `Elapsed ${mins} min. ${mitigatedAt == null ? 'Not mitigated yet.' : 'Mitigated at ' + mitigatedAt + ' min.'}`);
-    else if(v === 'whoami') line('', 'prabhanshu · backend engineer · designs for failure first');
     else if(v.startsWith('sudo')) line('alert', 'Nice try. Production changes go through review.');
     else line('sys', `Unknown command: ${v}. Type "help".`);
   });

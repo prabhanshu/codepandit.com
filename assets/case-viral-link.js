@@ -1,0 +1,31 @@
+"use strict";
+/* The viral link: a URL shortener that breaks five ways. Engine in cases.js. */
+Cases.play({ id: 'url-shortener', title: 'The viral link', sub: 'Design it: a URL shortener, and five ways it breaks.', start: { traffic: 3000, apps: 1 }, next: ['/cases/made-things-up/', 'Next case: the model that made things up'],
+  note: 'Capacities and prices are round numbers chosen for this case, not real cloud prices: 2,000 requests a second and $150 a month per app server, 10,000 queries a second and $800 a month for the database.',
+  rounds: [
+  { title: 'Your first busy day', set: {}, story: 'People click short links and you redirect them. One Rails app server and one PostgreSQL database did the job until today. Now 3,000 clicks arrive every second and pages time out.',
+    say: ['Stateless app servers', 'The redirect service keeps no session, so I put it behind a load balancer and add servers as traffic grows.'],
+    o: [['Add a second app server and a load balancer', 2, { apps: 2 }, 'Each server now takes half the clicks. It works because a redirect needs no memory of earlier requests, so any server can answer.'],
+        ['Buy a bigger database', 0, { dbCap: 20000 }, 'The database was only a fifth full. You made the idle machine bigger while the full one still overflows. Find the full tank first.'],
+        ['Add a cache in front of the database', 0, { cache: .9 }, 'The database gets quieter, but clicks still have to pass through one full app server to reach the cache.']] },
+  { title: 'A link goes viral', set: { traffic: 15000, apps: 10 }, story: 'A celebrity shares one of your links. You scaled to 10 app servers and they’re coping. The database is not. Most clicks are for the same few links.',
+    say: ['Read-heavy, so cache', 'Reads far outnumber writes and links rarely change, so I cache code-to-URL lookups and evict the least recently used.'],
+    o: [['Double the app servers', 0, { apps: 20 }, 'Every click still becomes a database read. More app servers only let you ask an overloaded database faster.'],
+        ['Cache the popular links in Redis', 2, { cache: .9 }, 'Nine in ten clicks now stop at Redis. Links suit caching well: a few get most of the clicks, and they almost never change.'],
+        ['Move to a database twice the size', 1, { dbCap: 20000 }, 'It holds, for now. You pay four times what the cache costs for a machine that reads the same few rows all day, and the next doubling puts you back here.']] },
+  { title: 'Two links, one code', set: { clash: '37%' }, story: 'Codes are the first 7 characters of an MD5 hash. That allows 268 million codes, and you’ve used 100 million. So 37% of new links land on a code that’s taken.',
+    say: ['Unique codes without coordination', 'Each server leases a block of numbers and encodes them in base62. Seven characters give about 3.5 trillion codes.'],
+    o: [['Check the database, and retry on a clash', 1, { clash: 'retried' }, 'Correct, and no new machine. But each new link needs about 1.6 tries on average, rising as codes fill up, and some people give up on the slow form. You also need a unique index in case two servers check at once.', { lost: 300 }],
+        ['Use one shared counter for all servers', 1, { clash: 'none', extra: 150 }, 'No clashes, since every number is new. But every new link now waits on one counter, and when it goes down nobody can create links until it’s back.', { min: 20 }],
+        ['Give each server its own block of numbers', 2, { clash: 'none', extra: 150 }, 'A server takes, say, 1,000 numbers at a time and turns each into a base62 code. It only talks to the counter once per block, so a short counter outage hurts nobody. Sequential codes are guessable, so shuffle them if links must stay private.']] },
+  { title: 'The database dies', set: { dbDown: true }, story: s => 'A disk fails at 3 am. ' + (s.cache ? 'The cache still answers nine clicks in ten, but the rest fail and nobody can create a link.' : 'You never added a cache, so every click fails and nobody can create a link.'),
+    say: ['Replication and failover', 'A replica in another zone takes over if the primary fails. If replication is asynchronous, I accept losing the last few writes.'],
+    o: [['Put more links in the cache', 0, { cache: .95 }, 'Fewer clicks fail, but some still do, and new links have nowhere to be saved. A cache is a copy, never the record.'],
+        ['Keep a replica and promote it', 2, { replica: true, promoted: true }, 'The standby becomes the primary and everything recovers. If it lagged behind, the last moments of new links may be missing. Synchronous replication closes that gap but slows each write.', { min: 2 }],
+        ['Restore last night’s backup', 1, { dbDown: false }, 'The site returns after the restore, but every link created today is gone. Keep backups for mistakes like a bad delete, and replicas for dead machines.', { min: 90, lost: 6000 }]] },
+  { title: 'Marketing wants click counts', set: { counted: 'none' }, story: 'Customers will pay to see how often their links are clicked. That means recording 15,000 clicks a second without slowing the redirect.',
+    say: ['Analytics off the hot path', 'I redirect with a 302, push a click event onto a queue, and let background workers write counts in batches. Counts lag by seconds, which is fine.'],
+    o: [['Write a row before each redirect', 0, { sync: true, counted: 'some' }, 'Every click now writes to the database before it redirects. Counting has taken the redirect down.'],
+        ['Send a permanent 301 redirect to cut traffic', 0, { traffic: 7000, counted: 'some' }, 'Traffic falls because browsers may remember a 301 and skip you next time. Those repeat clicks are the ones you were paid to count.', { lost: 400, min: 10 }],
+        ['Push clicks to a Redis queue and write in batches', 2, { queue: true, counted: 'all' }, 'The redirect returns at once. A Sidekiq job takes about 100 clicks at a time off the list and saves them in one write, so PostgreSQL barely notices.']] }
+] });
