@@ -26,6 +26,6 @@ Cases.play({ id: 'migration-night', title: 'Migration Night', sub: 'Run it: one 
   { title: 'Drop the old column', set: { job: null, dbBusy: 0 }, story: 'Last job: remove the old region column that currency replaces. The code change and the migration are in the same pull request.',
     say: ['Expand, then contract', 'I split a breaking schema change across deploys: add the new thing, move code and data over, and remove the old thing only when no running code refers to it.'],
     o: [['Ship the code and the migration together', 0, { block: .5 }, 'The deploy replaces servers one at a time. For a few minutes, servers on the old code still had the dropped column in their cached list of columns, and orders written by those servers failed.', { min: 4 }],
-        ['Ship code that ignores the column, then drop it later', 2, {}, 'Rails has ignored_columns for this. Once every server runs code that never mentions the column, dropping it affects nobody.'],
+        ['Ship code that ignores the column, then drop it later', 2, {}, 'Rails has ignored_columns for this. Once every server runs code that never mentions the column, no order depends on it. Dropping it takes milliseconds but needs the same lock as in round 1, so you set the lock timeout again.'],
         ['Take the site down for five minutes', 1, {}, 'With no old servers running, nothing can touch the missing column. You paid with planned downtime for something a second deploy would have done for free.', { min: 5, lost: 250 }]] }
 ] });
