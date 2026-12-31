@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=11">
-<link rel="stylesheet" href="/assets/home.css?v=11">
+<link rel="stylesheet" href="/assets/site.css?v=12">
+<link rel="stylesheet" href="/assets/home.css?v=12">
 </head>
 <body>
 <header class="top">
@@ -112,26 +112,26 @@
 
 <section class="shelf" aria-labelledby="all">
   <h2 id="all">All cases</h2>
-  <p>Linked cases work today. The rest are planned.</p>
+  <p>They stand alone, so start with any of them.</p>
   <div class="cols">
     <div>
     <h3>Run it</h3>
     <ul>
       <li><b><a href="/cases/migration-night/">Migration Night</a></b>One new column on 400 million rows</li>
       <li><b><a href="/cases/expired-key/">The key that expired</a></b>2,000 requests miss the cache at once</li>
-      <li><b>The retry storm</b>One slow service, and every caller retries</li>
-      <li><b>The disk that filled up</b>Debug logs, left on for eight days</li>
-      <li><b>The certificate that expired</b>Everything fails at midnight</li>
+      <li><b><a href="/cases/retry-storm/">The retry storm</a></b>One slow service, and every caller retries</li>
+      <li><b><a href="/cases/full-disk/">The disk that filled up</a></b>Debug logs, left on for eight days</li>
+      <li><b><a href="/cases/expired-certificate/">The certificate that expired</a></b>Everything fails at midnight</li>
     </ul>
     </div>
     <div>
     <h3>Design it</h3>
     <ul>
       <li><b><a href="/cases/viral-link/">The viral link</a></b>A URL shortener, and five ways it breaks</li>
-      <li><b>The bot that got through</b>A rate limiter that spares real customers</li>
-      <li><b>The post from 30 million followers</b>A news feed that has to fan out</li>
-      <li><b>The message to a dead phone</b>Chat delivery when someone is offline</li>
-      <li><b>The last ticket</b>Two people buy it at the same moment</li>
+      <li><b><a href="/cases/rate-limiter/">The bot that got through</a></b>A rate limiter that spares real customers</li>
+      <li><b><a href="/cases/thirty-million-followers/">The post from 30 million followers</a></b>A news feed that has to fan out</li>
+      <li><b><a href="/cases/dead-phone/">The message to a dead phone</a></b>Chat delivery when someone is offline</li>
+      <li><b><a href="/cases/last-ticket/">The last ticket</a></b>Two people buy it at the same moment</li>
     </ul>
     </div>
     <div>
@@ -139,10 +139,10 @@
     <ul>
       <li><b><a href="/cases/made-things-up/">The model that made things up</a></b>How an LLM picks each word</li>
       <li><b><a href="/cases/nine-second-prompt/">The prompt that took nine seconds</a></b>One prompt’s journey, and five places it goes wrong</li>
-      <li><b>The bill that tripled</b>Why the estimate missed the invoice</li>
-      <li><b>The answer from the wrong page</b>RAG fetches a near miss</li>
-      <li><b>The agent that kept looping</b>A tool loop with no way out</li>
-      <li><b>The prompt that fell out</b>A full context window drops the start</li>
+      <li><b><a href="/cases/tripled-bill/">The bill that tripled</a></b>Why the estimate missed the invoice</li>
+      <li><b><a href="/cases/wrong-page/">The answer from the wrong page</a></b>RAG fetches a near miss</li>
+      <li><b><a href="/cases/looping-agent/">The agent that kept looping</a></b>A tool loop with no way out</li>
+      <li><b><a href="/cases/lost-instructions/">The prompt that fell out</a></b>A full context window drops the start</li>
     </ul>
     </div>
   </div>
@@ -216,9 +216,9 @@
 </main>
 <footer class="foot"><span>codepandit.com</span></footer>
 
-<script src="/assets/water.js?v=11"></script>
-<script src="/assets/home.js?v=11"></script>
-<script src="/assets/home-cases.js?v=11"></script>
+<script src="/assets/water.js?v=12"></script>
+<script src="/assets/home.js?v=12"></script>
+<script src="/assets/home-cases.js?v=12"></script>
 <script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

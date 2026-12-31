@@ -2,6 +2,7 @@
 /* codepandit.com cases: the load model, the tank scene and the round-by-round engine shared by every case page.
    A case file calls Cases.play({ id, start, rounds, note, next }). A case with a different picture also passes
    system: { run(s), bill(s), meters(s), draw(kit, s), label }; without it, the app server and database system below is used.
+   Or it passes meters(s), picture(s) and label, keeps its bill in s.bill and its failed share in s.err, and gets the tanks and pipes picture (see flow).
    Option: [label, ok, patch, why, { v, lost, min }]. Labels, changes, story, why and the costs can be functions of the system, so rounds can react to earlier choices. ok: 2 best, 1 works at a price, 0 fails. */
 const Cases = (() => {
 const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -81,6 +82,30 @@ function drawSystem({ g, W, H, t, dt, lv, font, face }, s) {
   tank('db', 'Database', s.dbDown ? 'down' : pct(r.db), s.dbDown ? 0 : r.db, { dead: s.dbDown });
   if (s.replica) tank('rep', s.promoted ? 'New primary' : 'Replica', s.promoted ? pct(r.db) : s.lag ? s.lag + ' behind' : 'standby', s.promoted ? r.db : s.lagBad ? .95 : .12);
 }
+/* A picture any case can fill in: people, up to four tanks (a in the middle, b above, c below, d on the right) and the pipes between them.
+   picture(s) returns { sad: share of people upset, tanks: { a: [name, note, level, { calm, hot, off }] }, pipes: [[from, to, dots, share that fail]] }. */
+const SLOTS = { wide: { people: [.1, .5], a: [.36, .5], b: [.63, .25], c: [.63, .76], d: [.88, .5] }, narrow: { people: [.5, .07], a: [.5, .28], b: [.23, .58], c: [.77, .58], d: [.5, .88] } };
+const flow = picture => ({ g, W, H, t, dt, lv, font, face, still }, s) => {
+  const { sad = 0, tanks, pipes } = picture(s), wide = W >= 620, P = wide ? SLOTS.wide : SLOTS.narrow, tw = wide ? Math.min(150, W * .19) : Math.min(120, W * .31), th = wide ? 96 : 70, at = k => [P[k][0] * W, P[k][1] * H];
+  g.lineCap = 'round';
+  for (const [a, b] of pipes) { g.beginPath(); g.moveTo(...at(a)); g.lineTo(...at(b)); g.lineWidth = 16; g.strokeStyle = PANEL; g.stroke(); }
+  for (const [a, b, n, bad = 0] of pipes) { const [x, y] = at(a), [u, v] = at(b);
+    for (let i = 0; i < n; i++) { const k = (t * .4 + i / n) % 1; g.beginPath(); g.arc(x + (u - x) * k, y + (v - y) * k, 4.5, 0, 7); g.fillStyle = (i * 7 % n) / n < bad ? BAD : DROP; g.fill(); } }
+  const [px, py] = at('people'), spots = wide ? [[-26, -44], [22, -30], [-12, 6], [32, 22], [-24, 52]] : [[-88, 0], [-44, 4], [0, -2], [44, 4], [88, 0]];
+  spots.forEach(([dx, dy], i) => face(px + dx, py + dy + (still ? 0 : Math.sin(t * 2 + i) * 2), i / 5 < sad));
+  for (const [k, [name, note, load, o = {}]] of Object.entries(tanks)) {
+    const [cx, cy] = at(k), x = cx - tw / 2, y = cy - th / 2, to = clamp(load, 0, 1.04); lv[k] = still || lv[k] == null ? to : lv[k] + (to - lv[k]) * (1 - Math.exp(-dt * 3.5));
+    g.save(); g.beginPath(); g.roundRect(x, y, tw, th, 20); g.fillStyle = o.off ? PAPER : PANEL; g.fill(); g.clip();
+    const top = y + th - lv[k] * th * .94, hot = o.hot ? 1 : clamp((lv[k] - .72) / .25, 0, 1);
+    g.beginPath(); g.moveTo(x, y + th); for (let i = 0; i <= 40; i++) g.lineTo(x + i / 40 * tw, top + (still ? 0 : Math.sin(i * .3 + t * 2 + cx) * 3)); g.lineTo(x + tw, y + th); g.closePath(); g.fillStyle = rgb(o.calm ? CALM : blend(BLUE, CORAL, hot)); if (lv[k] > .005) g.fill(); g.restore();
+    g.beginPath(); g.roundRect(x, y, tw, th, 20); g.lineWidth = 2; g.strokeStyle = o.off ? SOFT : INK; g.stroke();
+    if (load > 1 && !still) for (let i = 0; i < 8; i++) { const q = (t * .9 + i / 8) % 1; g.beginPath(); g.arc(cx + (i % 2 ? 1 : -1) * (tw / 2 + 3 + q * 13), y + 6 + q * q * th, 4, 0, 7); g.fillStyle = rgb(CORAL); g.fill(); }
+    g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = PAPER; g.fillStyle = INK; font(wide ? 15 : 14); g.strokeText(name, cx, y - 10); g.fillText(name, cx, y - 10);
+    const big = wide ? 18 : 16; font(big); font(Math.min(big, big * (tw - 16) / g.measureText(note).width)); g.fillText(note, cx, cy + 6);
+  }
+};
+// For patches that change the monthly bill
+const add = (n, more) => s => ({ ...more, bill: s.bill + n });
 // The canvas loop. paint(kit, state) draws one frame; the kit carries the context, size, clock, eased levels and shared parts.
 function scene(canvas, get, paint) {
   const g = canvas.getContext('2d'), lv = {}; let W = 0, H = 0, t = 0, last = 0, frame = 0, seen = false;
@@ -101,6 +126,7 @@ function scene(canvas, get, paint) {
 }
 
 function play(c) {
+  if (c.picture) c.system = { run: s => ({ err: s.err || 0 }), bill: s => s.bill, meters: c.meters, draw: flow(c.picture), label: c.label };
   const p = "c", { run: load, bill, meters, draw: paint, label } = { run, bill: billOf, meters: meterList, draw: drawSystem, label: 'Your current system, with each machine’s load shown as water', ...c.system };
   const el = x => $(p + '-' + x), N = c.rounds.length;
   $('case').innerHTML = `<ol class="rail" id="${p}-rail" aria-label="Rounds"></ol>
@@ -155,5 +181,5 @@ function play(c) {
   addEventListener('keydown', e => { if (!el('play').hidden && /^[123]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName)) pick(e.key - 1); });
   begin(false);
 }
-return { play, run, bill: billOf, meters: meterList, num, usd, clamp, css: { INK, INK2, PAPER, PANEL, SOFT, DROP, BAD, OK } };
+return { play, add, pct, run, bill: billOf, meters: meterList, num, usd, clamp, css: { INK, INK2, PAPER, PANEL, SOFT, DROP, BAD, OK } };
 })();
