@@ -23,7 +23,7 @@ function run(s) {
 }
 const time = ms => ms >= 1000 ? +(ms / 1000).toFixed(1) + ' s' : Math.round(ms) + ' ms';
 const pct = v => v > 0 && v < .01 ? '<1%' : Math.round(v * 100) + '%';
-const billOf = s => s.apps * 150 + 800 * (s.dbCap || 10000) / 10000 + (s.cache ? 200 : 0) + (s.replica ? 800 : 0) + (s.queue ? 100 : 0) + (s.extra || 0), usd = n => '$' + num(n);
+const billOf = s => s.apps * 150 + 800 * (s.dbCap || 10000) / 10000 + (s.cache || s.redis ? 200 : 0) + (s.replica ? 800 : 0) + (s.queue ? 100 : 0) + (s.extra || 0), usd = n => '$' + num(n);
 function meterList(s) {
   const r = run(s), m = [['Typical response', time(r.ms), r.ms > 500], ['Failed requests', pct(r.err), r.err > .005], ['Database load', r.down ? 'down' : pct(r.db), r.db > .85 || r.down]];
   if (s.clash) m.push(['New codes that clash', s.clash, s.clash !== 'none']);
@@ -43,7 +43,7 @@ function drawSystem({ g, W, H, t, dt, lv, font, face }, s) {
   const at = k => [P[k][0] * W, P[k][1] * H];
   const dbTo = s.promoted ? 'rep' : 'db';
   const pipes = [['people', 'app', s.traffic, r.err]];
-  if (r.hit) pipes.push(['app', 'cache', r.served, 0]);
+  if (r.hit || s.redis) pipes.push(['app', 'cache', r.served, 0]);
   pipes.push(['app', dbTo, r.served * (1 - r.hit) + (s.sync ? r.served : 0), r.down ? 1 : r.db > 1 ? 1 - 1 / r.db : 0]);
   if (s.queue) pipes.push(['app', 'queue', r.served, 0], ['queue', dbTo, r.served / 100, 0]);
   if (s.job) pipes.push(['queue', dbTo, s.job[3] ? 900 : 0, 0]);
@@ -75,7 +75,7 @@ function drawSystem({ g, W, H, t, dt, lv, font, face }, s) {
     const px = wide ? 19 : 17; font(px); font(Math.min(px, px * (tw - 14) / g.measureText(note).width)); g.fillText(note, cx, cy + 7);
   };
   tank('app', s.apps === 1 ? '1 app server' : s.apps + ' app servers', pct(r.app), r.app);
-  if (r.hit) tank('cache', 'Cache', pct(r.hit) + ' hits', r.hit * .8, { calm: true });
+  if (r.hit || s.redis) tank('cache', s.redis ? 'Redis' : 'Cache', s.full ? 'full' : s.redis && !r.hit ? 'empty' : pct(r.hit) + ' hits', s.full ? 1 : r.hit * .8, { calm: !s.full }); // s.redis: draw it even when it holds nothing
   if (s.queue) tank('queue', 'Click queue', 'batching', .3, { calm: true });
   if (s.job) tank('queue', s.job[0], s.job[1], s.job[2], { calm: true });
   tank('db', 'Database', s.dbDown ? 'down' : pct(r.db), s.dbDown ? 0 : r.db, { dead: s.dbDown });
@@ -130,7 +130,7 @@ function play(c) {
     if (!ok && !charged.has(k)) { charged.add(k); tot.lost += x.lost; tot.min += x.min; }
     r.o.forEach((_, j) => el('o' + j).setAttribute('aria-pressed', j === k)); show(s);
     const price = [ok && more > 0 && usd(more) + ' a month more', x.min && x.min + ' minutes', x.lost && num(x.lost) + ' customers'].filter(Boolean).join(', ');
-    const v = ok === 2 ? ['good', 'That fixes it.'] : ok === 1 ? ['', 'It works, at a price.'] : ['bad', o[4]?.v || 'Still broken.'];
+    const v = ok === 2 ? ['good', 'That fixes it.'] : ok === 1 ? ['', 'It works, at a price.'] : ['bad', val(o[4], s)?.v || 'Still broken.'];
     el('res').hidden = false;
     el('res').innerHTML = `<p><b class="v-${v[0]}">${v[1]}</b> ${val(o[3], s)}</p>` + (price ? `<p><b>${ok ? 'The price:' : 'That cost you'}</b> ${price}.</p>` : '')
       + (ok && more < 0 ? `<p><b>You save</b> ${usd(-more)} a month.</p>` : '')
@@ -155,5 +155,5 @@ function play(c) {
   addEventListener('keydown', e => { if (!el('play').hidden && /^[123]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName)) pick(e.key - 1); });
   begin(false);
 }
-return { play, num, usd, clamp, css: { INK, INK2, PAPER, PANEL, SOFT, DROP, BAD, OK } };
+return { play, run, bill: billOf, meters: meterList, num, usd, clamp, css: { INK, INK2, PAPER, PANEL, SOFT, DROP, BAD, OK } };
 })();
