@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=9">
-<link rel="stylesheet" href="/assets/home.css?v=9">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/home.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -40,7 +40,7 @@
       <button class="pill" type="button" data-cause="service" aria-pressed="false">A slow service we call</button>
       <button class="pill" type="button" data-cause="leak" aria-pressed="false">A memory leak</button>
     </div>
-    <div class="reply" aria-live="polite"><p id="reply">Pick the most likely cause.</p><a id="continue" href="#games" hidden>Now see if you can fix it</a></div>
+    <div class="reply" aria-live="polite"><p id="reply">Pick the most likely cause.</p><a id="continue" href="#cases" hidden>Now see if you can fix it</a></div>
     <div class="times" aria-hidden="true"><span>2:00 am</span><span>2:14</span><span>2:30</span></div>
   </div>
 </section>
@@ -57,20 +57,56 @@
 </section>
 
 <section class="kases" id="cases" aria-label="Cases">
-  <article class="kase k1" aria-labelledby="mn">
-    <h2 id="mn">Migration Night</h2>
-    <p>It’s 11 pm, the orders table has 400 million rows, and it needs one new column. Five ways a routine Rails migration takes checkout down.</p>
-    <a class="pill play" href="/cases/migration-night/" aria-label="Play Migration Night">Play the case</a>
+  <article class="vessel wait" aria-labelledby="ns">
+    <div class="about">
+      <div class="head"><h2 id="ns">The prompt that took nine seconds</h2><a class="pill play" href="/cases/nine-second-prompt/" aria-label="Play The prompt that took nine seconds">Play</a></div>
+      <p>Customers ask your support assistant a question and look at a blank box. This tank fills in real time.</p>
+    </div>
+    <div class="water-box" id="wait-tank"><canvas role="img" aria-label="A tank that fills while the customer waits for the first word of an answer"></canvas></div>
+    <p class="say" id="wait-say" aria-live="polite">The model is writing the whole time. The customer just can’t see it.</p>
+    <div class="moves" role="group" aria-label="Try it">
+      <button class="pill" type="button" data-wait="0" aria-pressed="true">Send it all at once</button>
+      <button class="pill" type="button" data-wait="1" aria-pressed="false">Stream the answer</button>
+    </div>
   </article>
-  <article class="kase k2" aria-labelledby="vl">
-    <h2 id="vl">The viral link</h2>
-    <p>You run a URL shortener, and a celebrity is about to share one of your links. Five things break, and you choose each fix.</p>
-    <a class="pill play" href="/cases/viral-link/" aria-label="Play The viral link">Play the case</a>
+
+  <article class="vessel fill" aria-labelledby="mn">
+    <div class="about">
+      <div class="head"><h2 id="mn">Migration Night</h2><a class="pill play" href="/cases/migration-night/" aria-label="Play Migration Night">Play</a></div>
+      <p>It’s 11 pm, the orders table has 400 million rows, and one new column needs filling in.</p>
+    </div>
+    <div class="water-box" id="fill-tank"><canvas role="img" aria-label="A long table filling with rows until the job dies at 46%"></canvas></div>
+    <p class="say" id="fill-say" aria-live="polite">One statement is all or nothing, so a crash undoes every row.</p>
+    <div class="moves" role="group" aria-label="Try it">
+      <button class="pill" type="button" data-fill="0" aria-pressed="true">One big UPDATE</button>
+      <button class="pill" type="button" data-fill="1" aria-pressed="false">Small batches</button>
+    </div>
   </article>
-  <article class="kase k3" aria-labelledby="mu">
-    <h2 id="mu">The model that made things up</h2>
-    <p>A support bot told a customer something nobody wrote. Run a tiny language model and catch it doing the same.</p>
-    <a class="pill play" href="/cases/made-things-up/" aria-label="Play The model that made things up">Play the case</a>
+
+  <article class="vessel rain" aria-labelledby="vl">
+    <div class="about">
+      <div class="head"><h2 id="vl">The viral link</h2><a class="pill play" href="/cases/viral-link/" aria-label="Play The viral link">Play</a></div>
+      <p>A celebrity shares one of your short links, and 15,000 clicks arrive every second.</p>
+    </div>
+    <div class="water-box" id="rain-tank"><canvas role="img" aria-label="Clicks falling onto a database tank"></canvas></div>
+    <p class="say" id="rain-say" aria-live="polite">Every click reads the database, and it can’t keep up.</p>
+    <div class="moves" role="group" aria-label="Try it">
+      <button class="pill" type="button" data-rain="0" aria-pressed="true">No cache</button>
+      <button class="pill" type="button" data-rain="1" aria-pressed="false">Add a cache</button>
+    </div>
+  </article>
+
+  <article class="vessel words" aria-labelledby="mu">
+    <div class="about">
+      <div class="head"><h2 id="mu">The model that made things up</h2><a class="pill play" href="/cases/made-things-up/" aria-label="Play The model that made things up">Play</a></div>
+      <p>A support bot told a customer something nobody wrote. Here’s how a tiny model picks the word after “the server”.</p>
+    </div>
+    <div class="water-box" id="word-tank"><canvas role="img" aria-label="Four tanks showing how likely each next word is"></canvas></div>
+    <p class="say" id="word-say" aria-live="polite">At a low temperature it nearly always picks the likeliest word.</p>
+    <div class="moves" role="group" aria-label="Try it">
+      <button class="pill" type="button" data-word="0" aria-pressed="true">Low temperature</button>
+      <button class="pill" type="button" data-word="1" aria-pressed="false">High temperature</button>
+    </div>
   </article>
 </section>
 
@@ -83,6 +119,9 @@
     <ul>
       <li><b><a href="/cases/migration-night/">Migration Night</a></b>One new column on 400 million rows</li>
       <li><b>The key that expired</b>2,000 requests miss the cache at once</li>
+      <li><b>The retry storm</b>One slow service, and every caller retries</li>
+      <li><b>The disk that filled up</b>Debug logs, left on for eight days</li>
+      <li><b>The certificate that expired</b>Everything fails at midnight</li>
     </ul>
     </div>
     <div>
@@ -177,8 +216,9 @@
 </main>
 <footer class="foot"><span>codepandit.com</span></footer>
 
-<script src="/assets/water.js?v=9"></script>
-<script src="/assets/home.js?v=9"></script>
+<script src="/assets/water.js?v=10"></script>
+<script src="/assets/home.js?v=10"></script>
+<script src="/assets/home-cases.js?v=10"></script>
 <script data-goatcounter="https://codepandit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

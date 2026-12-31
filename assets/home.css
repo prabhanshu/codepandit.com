@@ -26,7 +26,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .games>h2{grid-column:1/-1;margin-bottom:clamp(12px,1.6vw,24px)}
 .vessel{position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:28px;padding:clamp(20px,2.2vw,32px)}
 .vessel>*:not(canvas,.tanks){position:relative;z-index:1}
-.vessel h3{margin:0;font-weight:500;text-wrap:balance;font-size:clamp(26px,2.7vw,42px);line-height:1.05;letter-spacing:-.03em}
+.vessel :is(h2,h3){margin:0;font-weight:500;text-wrap:balance;font-size:clamp(26px,2.7vw,42px);line-height:1.05;letter-spacing:-.03em}
 .vessel p{font-size:17px;line-height:1.45;max-width:56ch}
 .vessel .pill{min-height:46px;padding:8px 20px;font-size:17px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
@@ -70,32 +70,39 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @media (max-width:960px){
   .games{grid-template-columns:minmax(0,1fr)}
   .bugs{grid-area:auto;min-height:540px}
-  .vessel h3{font-size:34px}
+  .vessel :is(h2,h3){font-size:34px}
 }
 @media (max-width:560px){
   .vessel{border-radius:24px}
-  .vessel h3{font-size:27px}
+  .vessel :is(h2,h3){font-size:27px}
   .valves .pill{padding:8px 2px;font-size:15px}
   .sea .say{min-height:calc(28px + 5.2em)}
 }
 
-/* Cases: how a case works, the three case cards, the full list and the pandit. */
+/* Cases: how a case works, the four case panels, the full list and the pandit. */
 .how { background: var(--paper-2); padding: clamp(56px,7vw,100px) var(--gutter); }
 .how > p, .pandit p { margin-top: 24px; font-size: clamp(19px,1.7vw,23px); line-height: 1.4; max-width: 34em; }
 .how ol { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(16px,2.4vw,36px); }
 .how li { border-top: 3px solid var(--ink); padding-top: 12px; font-size: 17px; line-height: 1.45; }
 .how b { display: block; font-weight: 600; font-size: 21px; line-height: 1.2; margin-bottom: 6px; }
-.kases { background: var(--paper); padding: clamp(20px,2.6vw,40px) var(--gutter); display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(12px,1.4vw,20px); }
-.kase { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; border-radius: 28px; padding: clamp(20px,2.2vw,32px); min-height: 300px; }
-.kase h2 { font-size: clamp(26px,2.7vw,42px); line-height: 1.05; letter-spacing: -.03em; }
-.kase p { font-size: 17px; line-height: 1.45; }
-.kase .pill { margin-top: auto; min-height: 46px; padding: 8px 20px; font-size: 17px; }
-.k1 { background: var(--term-bg); color: var(--term-fg); }
-.k1 .play { background: var(--coral-pale); color: var(--ink); }
-.k1 .play:hover { background: var(--coral-soft); }
-.k1 .play:focus-visible { outline-color: var(--term-fg); }
-.k2 { background: var(--coral-soft); }
-.k3 { background: var(--mint); }
+/* Each case is a vessel shaped for its failure: a wide wait, a long shallow table, a tall column of clicks, a row of words. */
+.kases { background: var(--paper); padding: clamp(20px,2.6vw,40px) var(--gutter); display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.6fr); gap: clamp(12px,1.4vw,20px); }
+.water-box { position: relative; margin-top: 18px; }
+.kases .say { margin-top: 14px; font-weight: 600; min-height: 2.9em; }
+.kases .moves .pill { background: var(--paper); }
+.kases .moves .pill[aria-pressed="true"] { background: var(--ink); }
+.wait { grid-area: 1/2; background: var(--paper-2); }
+.wait .water-box { height: 190px; }
+.fill { grid-area: 2/2; background: var(--term-bg); color: var(--term-fg); }
+.fill .water-box { height: 96px; }
+.fill .play { background: var(--coral-pale); color: var(--ink); }
+.fill .play:hover { background: var(--coral-soft); }
+.fill .pill:focus-visible { outline-color: var(--term-fg); }
+.kases .fill .moves .pill[aria-pressed="true"] { background: var(--line); }
+.rain { grid-area: 1/1/span 2; background: var(--coral-soft); }
+.rain .water-box { flex: 1 0 320px; }
+.words { grid-column: 1/-1; background: var(--mint); display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.6fr); grid-template-rows: auto auto 1fr; column-gap: clamp(20px,3vw,48px); }
+.words .water-box { grid-area: 1/2/span 3; margin: 0; min-height: 230px; }
 .shelf { background: var(--paper-2); padding: clamp(72px,9vw,130px) var(--gutter); }
 .shelf > p { margin-top: 24px; font-size: 19px; }
 .shelf .cols { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(24px,3.4vw,56px); margin-top: 40px; }
@@ -106,6 +113,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pandit { background: var(--mint); padding: clamp(56px,7vw,100px) var(--gutter); }
 @media (max-width: 960px) {
   .how ol { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .kases, .shelf .cols { grid-template-columns: minmax(0,1fr); }
-  .kase { min-height: 0; }
+  .kases, .shelf .cols, .words { grid-template-columns: minmax(0,1fr); }
+  .kases .vessel { grid-area: auto; }
+  .words { display: flex; }
+  .words .water-box { flex: none; height: 200px; min-height: 0; margin-top: 18px; }
+  .rain .water-box { flex-basis: 380px; }
 }
